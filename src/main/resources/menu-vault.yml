@@ -1,0 +1,176 @@
+menu-settings:
+    title: "Mystery Vault (Page: {PAGE})"
+    rows: 6
+    group-boxes-by-type: true
+    hide-disabled-boxes: true
+    display-preview-of-boxes: true
+icon-settings:
+    icon-vault-manager:
+        enabled: true
+        animated: true
+        icon-slot: 47
+        permission: "mysteryboxes.icon-vault.vault-manager"
+        icon-builder:
+            1:
+                icon-name: "&aMystery Vault Manager"
+                icon-lore:
+                - ""
+                - "&7Create, remove, or view all"
+                - "&7Mystery Vaults which have"
+                - "&7been created on this server."
+                - ""
+                - "&6Click to Open"
+                icon-type: ENDER_CHEST
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aMystery Vault Manager"
+                icon-lore:
+                - ""
+                - "&7Create, remove, or view all"
+                - "&7Mystery Vaults which have"
+                - "&7been created on this server."
+                - ""
+                - "&eClick to Open"
+                icon-type: ENDER_CHEST
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+    icon-craft-boxes:
+        enabled: true
+        animated: true
+        icon-slot: 48
+        permission: "mysteryboxes.icon-vault.craft-boxes"
+        icon-builder:
+            1:
+                icon-name: "&aCraft Boxes"
+                icon-lore:
+                - ""
+                - "&7Spend Mystery Dust to craft"
+                - "&7enchanced Mystery Boxes."
+                - ""
+                - "&aCrafting Statistics"
+                - "&7Mystery Dust: &f{DUST_AVAILABLE}"
+                - "&7Total Craftings: &f{STATISTIC_BOXES_OPENED}"
+                - ""
+                - "&6Click to Open"
+                icon-type: ANVIL
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aCraft Boxes"
+                icon-lore:
+                - ""
+                - "&7Spend Mystery Dust to craft"
+                - "&7enchanced Mystery Boxes."
+                - ""
+                - "&aCrafting Statistics"
+                - "&7Mystery Dust: &f{DUST_AVAILABLE}"
+                - "&7Total Craftings: &f{STATISTIC_BOXES_OPENED}"
+                - ""
+                - "&eClick to Open"
+                icon-type: ANVIL
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+    icon-statistics:
+        enabled: true
+        animated: false
+        icon-slot: 50
+        permission: "mysteryboxes.icon-vault.statistics"
+        icon-builder:
+            icon-name: "&aYour Statistics"
+            icon-lore:
+            - "&7Player: &f{PLAYER}"
+            - "&7Mystery Boxes: &f{BOXES_AVAILABLE}"
+            - "&7Mystery Dust: &f{DUST_AVAILABLE}"
+            - ""
+            - "&aOpening Statistics"
+            - "&7Total Openings: &f{STATISTIC_BOXES_OPENED}"
+            - "&7Last Opening: &f{STATISTIC_LAST_OPENING}"
+            - ""
+            - "&aCrafting Statistics"
+            - "&7Total Craftings: &f{STATISTIC_BOXES_OPENED}"
+            - "&7Last Crafting: &f{STATISTIC_LAST_CRAFTING}"
+            icon-type: ENDER_CHEST
+            icon-data: 0
+            player-head: true
+            player-head-owner: "{PLAYER}"
+            custom-head: false
+            custom-head-value: ""
+    icon-loot-history:
+        enabled: true
+        animated: true
+        icon-slot: 51
+        permission: "mysteryboxes.icon-vault.loot-history"
+        icon-builder:
+            1:
+                icon-name: "&aLoot History"
+                icon-lore:
+                - ""
+                - "&7View your loot history."
+                - ""
+                - "&aOpening Statistics"
+                - "&7Total Openings: &f{STATISTIC_BOXES_OPENED}"
+                - "&7Last Opening: &f{STATISTIC_LAST_OPENING}"
+                - ""
+                - "&6Click to Open"
+                icon-type: BOOK
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aLoot History"
+                icon-lore:
+                - ""
+                - "&7View your loot history."
+                - ""
+                - "&aOpening Statistics"
+                - "&7Total Openings: &f{STATISTIC_BOXES_OPENED}"
+                - "&7Last Opening: &f{STATISTIC_LAST_OPENING}"
+                - ""
+                - "&eClick to Open"
+                icon-type: BOOK
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+    icon-previous-menu:
+        enabled: true
+        animated: true
+        icon-slot: 46
+        permission: "mysteryboxes.icon-vault.previous-menu"
+        icon-builder:
+            1:
+                icon-name: "&aPrevious Menu"
+                icon-lore:
+                - "&6Click to Return"
+                icon-type: COMPASS
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aPrevious Menu"
+                icon-lore:
+                - "&eClick to Return"
+                icon-type: COMPASS
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""

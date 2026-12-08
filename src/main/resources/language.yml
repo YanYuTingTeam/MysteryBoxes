@@ -1,0 +1,61 @@
+plugin-related:
+    invalid-arguments: "&8[&dMysteryBoxes&8]: &cYou have entered invalid arguments!"
+    invalid-permission: "&8[&dMysteryBoxes&8]: &cYou don't have a permission!"
+    invalid-sender: "&8[&dMysteryBoxes&8]: &cYou must be a player!"
+    player-not-found: "&8[&dMysteryBoxes&8]: &cPlayer not found!"
+    players-not-found: "&8[&dMysteryBoxes&8]: &cPlayers not found!"
+
+vault-related:
+    vault-busy: "&8[&dMysteryBoxes&8]: &cOnly one player can use the Mystery Vault at a time!"
+
+dust-related:
+    edit:
+        set: "&8[&dMysteryBoxes&8]: &eMystery Dust has been set!"
+        add: "&8[&dMysteryBoxes&8]: &eMystery Dust has been added!"
+        remove: "&8[&dMysteryBoxes&8]: &eMystery Dust has been removed!"
+    edit-all:
+        set: "&8[&dMysteryBoxes&8]: &eMystery Dust has been set for everyone!"
+        add: "&8[&dMysteryBoxes&8]: &eMystery Dust has been added to everyone!"
+        remove: "&8[&dMysteryBoxes&8]: &eMystery Dust has been removed from everyone!"
+
+box-related:
+    edit:
+        set: "&8[&dMysteryBoxes&8]: &eMystery Boxes have been set!"
+        add: "&8[&dMysteryBoxes&8]: &eMystery Boxes have been added!"
+        remove: "&8[&dMysteryBoxes&8]: &eMystery Boxes have been removed!"
+    edit-all:
+        set: "&8[&dMysteryBoxes&8]: &eMystery Boxes have been set for everyone!"
+        add: "&8[&dMysteryBoxes&8]: &eMystery Boxes have been added to everyone!"
+        remove: "&8[&dMysteryBoxes&8]: &eMystery Boxes have been removed from everyone!"
+    random-edit:
+        add: "&8[&dMysteryBoxes&8]: &eRandom Mystery Boxes have been given to the player!"
+    random-edit-all:
+        add: "&8[&dMysteryBoxes&8]: &eRandom Mystery Boxes have been give to the players!"
+    opening:
+        player-during-opening: "&8[&dMysteryBoxes&8]: &cWait for this Mystery Box to finish opening first!"
+        console-during-opening: "&8[&dMysteryBoxes&8]: &cThe player is currently opening a Mystery Box!"
+        player-cannot-open-box: "&8[&dMysteryBoxes&8]: &cYou can't open this Mystery Box!"
+        console-cannot-open-box: "&8[&dMysteryBoxes&8]: &cThis Mystery Box can't be opened!"
+    crafting:
+        player-during-crafting: "&8[&dMysteryBoxes&8]: &cWait for this Mystery Box to finish crafting first!"
+        console-during-crafting: "&8[&dMysteryBoxes&8]: &cThe player is currently crafting a Mystery Box!"
+        player-cannot-craft: "&8[&dMysteryBoxes&8]: &cYou can't craft this Mystery Box!"
+        player-not-enough-dust: "&8[&dMysteryBoxes&8]: &cYou don't have enough Mystery Dust!"
+        player-crafted: "&8[&dMysteryBoxes&8]: &eYou have crafted &r{BOX_NAME}&e. Head over to the nearest Mystery Vault to open it!"
+    not-enough-boxes:
+        player-not-enough-boxes: "&8[&dMysteryBoxes&8]: &cYou don't have enough Mystery Boxes!"
+        console-not-enough-boxes: "&8[&dMysteryBoxes&8]: &cThe player doesn't have enough Mystery Boxes!"
+        player-no-boxes: "&8[&dMysteryBoxes&8]: &cThe player doesn't have Mystery Boxes!"
+        console-no-boxes: "&8[&dMysteryBoxes&8]: &cYou don't have Mystery Boxes!"
+    open-limit:
+        upgrade:
+        - "&8[&dMysteryBoxes&8]: &eYou have upgraded your &aOpen Limit&e!"
+        - "&8[&dMysteryBoxes&8]: &eYou can now open more boxes at the same time."
+        not-enough-dust:
+        - "&8[&dMysteryBoxes&8]: &cYou don't have enough Mystery Dust!"
+    invalid-arguments:
+        invalid-box-id: "&8[&dMysteryBoxes&8]: &cInvalid Mystery Box ID! Type '/mb listboxes' for more info."
+        invalid-loot-id: "&8[&dMysteryBoxes&8]: &cInvalid Loot ID! Type '/mb boxinfo <box ID>' for more info."
+    other:
+        player-no-permission: "&8[&dMysteryBoxes&8]: &cThe player doesn't have permission to open this Mystery Box!"
+        no-boxes-registered: "&8[&dMysteryBoxes&8]: &cThere are no Mystery Boxes registered!"

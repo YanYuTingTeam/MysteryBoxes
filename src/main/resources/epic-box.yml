@@ -1,0 +1,121 @@
+box-settings:
+  box-enabled: true
+  box-name: '&5Epic Mystery Box'
+  box-description:
+  - '&7Rarity: &e✬✬✬&8✬'
+icon-settings:
+  icon-name: '&5Epic Mystery Box'
+  icon-lore:
+  - '{BOX_DESCRIPTION}'
+  - '{TRY_RESULT}'
+  icon-type: ENDER_CHEST
+  icon-amount: 1
+  icon-data: 0
+  icon-glow: false
+  custom-head: false
+  custom-head-value: ''
+  open-try-results:
+    click-to-open: '&e&l✔&eClick to Open'
+    unavailable: '&c&l✘&cUnavailable'
+    no-permission: '&c&l✘&cNo Permission'
+    no-boxes: '&c&l✘&cNo Boxes'
+    not-enough-boxes: '&c&l✘&cNot Enough Boxes'
+    during-opening: '&c&l✘&cDuring Opening'
+    during-crafting: '&c&l✘&cDuring Crafting'
+    vault-busy: '&c&l✘&cVault Busy'
+  craft-try-results:
+    click-to-craft: '&e&l✔&eClick to Craft'
+    unavailable: '&c&l✘&cUnavailable'
+    no-permission: '&c&l✘&cNo Permission'
+    not-enough-dust: '&c&l✘&cNot Enough Dust'
+    during-opening: '&c&l✘&cDuring Opening'
+    during-crafting: '&c&l✘&cDuring Crafting'
+    vault-busy: '&c&l✘&cVault Busy'
+opening-settings:
+  can-be-open: true
+  required-permission: mysteryboxes.open.epic-box
+  no-permission-message: '&8[&dMysteryBoxes&8]: &cYou don''t have a permission!'
+crafting-settings:
+  can-be-craft: false
+  crafting-exclusive: false
+  required-dust: 1000
+  required-permission: mysteryboxes.craft.epic-box
+  no-permission-message: '&8[&dMysteryBoxes&8]: &cYou don''t have a permission!'
+  no-dust-message: '&8[&dMysteryBoxes&8]: &cYou don''t have enough Mystery Dust!'
+animation-settings:
+  first-state-box-name: '&5Epic Mystery Box'
+  first-state-box-type: ENDER_CHEST
+  first-state-box-data: 0
+  first-state-box-player-head: false
+  first-state-box-player-head-owner: ''
+  first-state-box-custom-head: false
+  first-state-box-custom-head-value: ''
+particle-settings:
+  spiral-particles:
+  - FIREWORKS_SPARK;1;0;0;0;0
+  explosion-particles:
+  - LAVA;10;0;0;0;0
+  - FLAME;40;0.35;0;0;0
+  - SMOKE_NORMAL;40;0.35;0;0;0
+  box-particles:
+  - CRIT_MAGIC;2;0;0.25;0.25;0.25
+loot-reveal-settings:
+  box-lightning:
+    enabled: false
+  player-lightning:
+    enabled: false
+  item-confetti:
+    enabled: false
+    confetti-duration: 2
+    stay-duration: 3
+    item-type: NETHER_STAR
+    item-data: 0
+    item-glow: false
+  text-hologram:
+    enabled: false
+    height-offset: 10
+    particle-text: EPIC
+    particle-type: END_ROD
+loot-settings:
+  mysteryloot:
+    loot-settings:
+      loot-name: '&fEmeralds'
+      loot-chance: 100.0
+    animation-settings:
+      second-state-box-top-name: '&7Epic Mystery Box'
+      second-state-box-bottom-name: '&rYour Loot: &r{LOOT_NAME}'
+      second-state-box-type: CONCRETE
+      second-state-box-data: 10
+      second-state-box-player-head: false
+      second-state-box-player-head-owner: ''
+      second-state-box-custom-head: false
+      second-state-box-custom-head-value: ''
+    sound-settings:
+      enabled: true
+      sounds:
+      - ENTITY_CHICKEN_EGG;1;1
+      - ENTITY_EXPERIENCE_ORB_PICKUP;1;1
+    firework-settings:
+      enabled: true
+      fireworks:
+      - BALL;false;false;0;PURPLE;FUCHSIA
+    message-settings:
+      enabled: true
+      messages:
+      - '&rYou found {LOOT_NAME}&r!'
+    broadcast-settings:
+      enabled: false
+      broadcast-to-player: false
+      broadcasts:
+      - '&8[&dMysteryBoxes&8]: &a{PLAYER} &rhas found &r{LOOT_NAME}&r!'
+    command-settings:
+      enabled: true
+      execute-as-player: false
+      commands:
+      - minecraft:give {PLAYER} minecraft:emerald 5
+    one-time-loot: true
+    already-had-loot-messages:
+    - '&rYou found {LOOT_NAME}&r but since you already had this loot you received &d30 Mystery Dust&r!'
+    already-had-loot-commands:
+    - mysteryboxes adddust {PLAYER} 30
+opening-animation: 3

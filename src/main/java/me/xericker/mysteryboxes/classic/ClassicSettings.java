@@ -1,0 +1,59 @@
+package me.xericker.mysteryboxes.classic;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import org.bukkit.ChatColor;
+import org.bukkit.Material;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+import me.xericker.mysteryboxes.Main;
+import me.xericker.mysteryboxes.core.boxes.manager.Box;
+
+public final class ClassicSettings {
+   private static YamlConfiguration settings;
+   private ClassicSettings() {}
+
+   public static void load(Main plugin) throws IOException, InvalidConfigurationException {
+      String name = "classic-341.yml";
+      File file = new File(plugin.getDataFolder(), name);
+      if (!file.exists()) plugin.saveResource(name, false);
+      YamlConfiguration loaded = new YamlConfiguration();
+      loaded.load(file);
+      try (InputStreamReader input = new InputStreamReader(plugin.getResource(name), StandardCharsets.UTF_8)) {
+         YamlConfiguration defaults = new YamlConfiguration();
+         defaults.load(input);
+         loaded.setDefaults(defaults);
+      }
+      settings = loaded;
+      int craft = slot("craft-slot", 48, 54);
+      if (craft == slot("statistics-slot", 49, 54)) throw new IllegalArgumentException("Overlapping classic vault buttons");
+   }
+
+   public static int slot(String key, int fallback, int size) {
+      int slot = settings.getInt("menus." + key, fallback);
+      if (slot < 0 || slot >= size) throw new IllegalArgumentException("Invalid classic menu slot: " + key);
+      return slot;
+   }
+
+   public static String text(String key) {
+      return ChatColor.translateAlternateColorCodes('&', settings.getString("text." + key));
+   }
+
+   public static boolean enabled(String button) { return settings.getBoolean("menus." + button + "-enabled", true); }
+   public static boolean grouped() { return settings.getBoolean("menus.group-boxes", true); }
+   public static boolean confirmation() { return settings.getBoolean("menus.open-confirmation", true); }
+
+   public static int animation(Box box) {
+      int id = box.getConfigFile().getInt("opening-animation", settings.getInt("animations." + box.getBoxId(), 1));
+      return id >= 1 && id <= 4 ? id : 1;
+   }
+
+   public static Material revealBlock(Box box) {
+      Material[] blocks = {Material.IRON_BLOCK, Material.GOLD_BLOCK, Material.EMERALD_BLOCK, Material.DIAMOND_BLOCK};
+      Material material = Material.matchMaterial(box.getConfigFile().getString("falling2-mystery-box-type", blocks[animation(box)-1].name()));
+      return material == null ? blocks[animation(box)-1] : material;
+   }
+}
+

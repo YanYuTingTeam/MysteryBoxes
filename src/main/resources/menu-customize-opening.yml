@@ -1,0 +1,201 @@
+menu-settings:
+    title: "Customize Opening"
+    rows: 6
+icon-settings:
+    icon-click-to-decrease:
+        enabled: true
+        animated: true
+        icon-slot: 18
+        permission: "mysteryboxes.icon-customize-opening.click-to-decrease"
+        icon-builder:
+            1:
+                icon-name: "&aDecrease Amount"
+                icon-lore:
+                - "&7Current limit: &c{OPEN_LIMIT}"
+                - ""
+                - "&7Decrease the amount"
+                - "&7of boxes you want to"
+                - "&7open at the same time."
+                - ""
+                - "&6Click to Decrease"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: true
+                custom-head-value: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZWQyNGRmYWYxZWUxN2Q3M2VlZWMyNDIyMTU4Y2EzM2FkMTg3ZWU3MjdhYmI3OTZmMjEzMmRlZGZkMDFmYzQ5ZSJ9fX0="
+            2:
+                icon-name: "&aDecrease Amount"
+                icon-lore:
+                - "&7Current limit: &c{OPEN_LIMIT}"
+                - ""
+                - "&7Decrease the amount"
+                - "&7of boxes you want to"
+                - "&7open at the same time."
+                - ""
+                - "&eClick to Decrease"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: true
+                custom-head-value: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZWQyNGRmYWYxZWUxN2Q3M2VlZWMyNDIyMTU4Y2EzM2FkMTg3ZWU3MjdhYmI3OTZmMjEzMmRlZGZkMDFmYzQ5ZSJ9fX0="
+    icon-decrease-unavailable:
+        enabled: true
+        animated: false
+        icon-slot: 18
+        permission: "mysteryboxes.icon-customize-opening.decrease-unavailable"
+        icon-builder:
+            icon-name: "&7Decrease Amount"
+            icon-lore:
+            - "&7Current limit: &c{OPEN_LIMIT}"
+            - ""
+            - "&7Decrease the amount"
+            - "&7of boxes you want to"
+            - "&7open at the same time."
+            - ""
+            - "&7Unavailable"
+            icon-type: ARROW
+            icon-data: 0
+            player-head: false
+            player-head-owner: "{PLAYER}"
+            custom-head: true
+            custom-head-value: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzY3NGI2ODJiMTc5ZDFkNGZhNzkxZjkyY2RhZjFjMmYzN2ZhZDRlYWRiYzdkYmRjMDYwZTgxNTRkMzUxNDgyIn19fQ"
+    icon-click-to-increase:
+        enabled: true
+        animated: true
+        icon-slot: 26
+        permission: "mysteryboxes.icon-customize-opening.click-to-increase"
+        icon-builder:
+            1:
+                icon-name: "&aIncrease Amount"
+                icon-lore:
+                - "&7Current limit: &c{OPEN_LIMIT}"
+                - ""
+                - "&7Increase the amount"
+                - "&7of boxes you want to"
+                - "&7open at the same time."
+                - ""
+                - "&6Click to Increase"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: true
+                custom-head-value: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZWRmZmYxYjNjNWQ4NWZlM2NkZDU2NTY4NjliYWEwZWFkZTVlNTNhY2E5ZDU2MTQyNzY0OGNjNzJmNWUyNWE5In19fQ=="
+            2:
+                icon-name: "&aIncrease Amount"
+                icon-lore:
+                - "&7Current limit: &c{OPEN_LIMIT}"
+                - ""
+                - "&7Increase the amount"
+                - "&7of boxes you want to"
+                - "&7open at the same time."
+                - ""
+                - "&eClick to Increase"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: true
+                custom-head-value: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZWRmZmYxYjNjNWQ4NWZlM2NkZDU2NTY4NjliYWEwZWFkZTVlNTNhY2E5ZDU2MTQyNzY0OGNjNzJmNWUyNWE5In19fQ=="
+    icon-increase-unavailable:
+        enabled: true
+        animated: false
+        icon-slot: 26
+        permission: "mysteryboxes.icon-customize-opening.increase-unavailable"
+        icon-builder:
+            icon-name: "&7Increase Amount"
+            icon-lore:
+            - "&7Current limit: &c{OPEN_LIMIT}"
+            - ""
+            - "&7Increase the amount"
+            - "&7of boxes you want to"
+            - "&7open at the same time."
+            - ""
+            - "&7Unavailable"
+            icon-type: ARROW
+            icon-data: 0
+            player-head: false
+            player-head-owner: "{PLAYER}"
+            custom-head: true
+            custom-head-value: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMTBjOTdlNGI2OGFhYWFlODQ3MmUzNDFiMWQ4NzJiOTNiMzZkNGViNmVhODllY2VjMjZhNjZlNmM0ZTE3OCJ9fX0="
+    icon-open-limit-click-to-upgrade:
+        enabled: true
+        animated: false
+        icon-slot: 22
+        permission: "mysteryboxes.icon-customize-opening.open-limit-click-to-upgrade"
+        icon-builder:
+            icon-name: "&aOpen Limit {OPEN_LIMIT_SYMBOL}"
+            icon-lore:
+            - ""
+            - "&7This upgrade increases the limit"
+            - "&7at which you can open multiple"
+            - "&7boxes at the same time."
+            - ""
+            - "&7Open Limit &c{OPEN_LIMIT_SYMBOL}&8➜&a{OPEN_LIMIT_NEXT_SYMBOL}"
+            - "&7Current limit: &c{OPEN_LIMIT}&8➜&a{OPEN_LIMIT_NEXT}"
+            - ""
+            - "&7Cost: &d{OPEN_LIMIT_COST_{OPEN_LIMIT_NEXT}} Mystery Dust"
+            - "&7You have &d{DUST_AVAILABLE} Mystery Dust"
+            - ""
+            - "&e&l✔&eClick to Upgrade"
+            icon-type: ARROW
+            icon-data: 0
+            player-head: false
+            player-head-owner: "{PLAYER}"
+            custom-head: true
+            custom-head-value: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNWRhMDI3NDc3MTk3YzZmZDdhZDMzMDE0NTQ2ZGUzOTJiNGE1MWM2MzRlYTY4YzhiN2JjYzAxMzFjODNlM2YifX19"
+    icon-open-limit-not-enough-dust:
+        enabled: true
+        animated: false
+        icon-slot: 22
+        permission: "mysteryboxes.icon-customize-opening.open-limit-not-enough-dust"
+        icon-builder:
+            icon-name: "&cOpen Limit {OPEN_LIMIT_SYMBOL}"
+            icon-lore:
+            - ""
+            - "&7This upgrade increases the limit"
+            - "&7at which you can open multiple"
+            - "&7boxes at the same time."
+            - ""
+            - "&7Next Upgrade: &aOpen Limit {OPEN_LIMIT_NEXT_SYMBOL}"
+            - "&7Cost: &d{OPEN_LIMIT_COST_{OPEN_LIMIT_NEXT}} Mystery Dust"
+            - "&7You have &d{DUST_AVAILABLE} Mystery Dust"
+            - ""
+            - "&7Current limit: &c{OPEN_LIMIT}"
+            - "&c&l✘&cNot Enough Dust"
+            icon-type: ARROW
+            icon-data: 0
+            player-head: false
+            player-head-owner: "{PLAYER}"
+            custom-head: true
+            custom-head-value: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMmQ5Mjg3NjE2MzQzZDgzM2U5ZTczMTcxNTljYWEyY2IzZTU5NzQ1MTEzOTYyYzEzNzkwNTJjZTQ3ODg4NGZhIn19fQ=="
+    icon-confirm:
+        enabled: true
+        animated: false
+        icon-slot: 39
+        permission: "mysteryboxes.icon-customize-opening.confirm"
+        icon-builder:
+            icon-name: "&aConfirm the Opening"
+            icon-lore:
+            icon-type: CONCRETE
+            icon-data: 13
+            player-head: false
+            player-head-owner: "{PLAYER}"
+            custom-head: false
+            custom-head-value: ""
+    icon-cancel:
+        enabled: true
+        animated: false
+        icon-slot: 41
+        permission: "mysteryboxes.icon-customize-opening.cancel"
+        icon-builder:
+            icon-name: "&cCancel the Opening"
+            icon-lore:
+            icon-type: CONCRETE
+            icon-data: 14
+            player-head: false
+            player-head-owner: "{PLAYER}"
+            custom-head: false
+            custom-head-value: ""

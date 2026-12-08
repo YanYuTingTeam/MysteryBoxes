@@ -1,0 +1,108 @@
+menu-settings:
+    title: "Loot History (Page: {PAGE})"
+    rows: 6
+icon-settings:
+    icon-previous-page:
+        enabled: true
+        animated: true
+        icon-slot: 45
+        permission: "mysteryboxes.icon-loot-history.previous-page"
+        icon-builder:
+            1:
+                icon-name: "&aPrevious Page"
+                icon-lore:
+                - "&6Click to Proceed"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aPrevious Page"
+                icon-lore:
+                - "&eClick to Proceed"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+    icon-next-page:
+        enabled: true
+        animated: true
+        icon-slot: 53
+        permission: "mysteryboxes.icon-loot-history.next-page"
+        icon-builder:
+            1:
+                icon-name: "&aNext Page"
+                icon-lore:
+                - "&6Click to Proceed"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aNext Page"
+                icon-lore:
+                - "&eClick to Proceed"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+    icon-go-back:
+        enabled: true
+        animated: true
+        icon-slot: 49
+        permission: "mysteryboxes.icon-loot-history.go-back"
+        icon-builder:
+            1:
+                icon-name: "&aGo Back"
+                icon-lore:
+                - "&6Click to Return"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aGo Back"
+                icon-lore:
+                - "&eClick to Return"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+    icon-previous-menu:
+        enabled: true
+        animated: true
+        icon-slot: 48
+        permission: "mysteryboxes.icon-loot-history.previous-menu"
+        icon-builder:
+            1:
+                icon-name: "&aPrevious Menu"
+                icon-lore:
+                - "&6Click to Return"
+                icon-type: COMPASS
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aPrevious Menu"
+                icon-lore:
+                - "&eClick to Return"
+                icon-type: COMPASS
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""

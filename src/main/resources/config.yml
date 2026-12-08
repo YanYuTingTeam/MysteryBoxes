@@ -1,0 +1,76 @@
+default-config-settings:
+    generate-common-box: true
+    generate-rare-box: true
+    generate-epic-box: true
+    generate-crafted-box: true
+    generate-example-prize: true
+    generate-example-box-finder: true
+    generate-example-dust-finder: true
+
+unlock-settings:
+    unlock-permissions: false
+    unlock-boxes: false
+    unlock-dust: false
+
+permission-settings:
+    unlock-menus: "mysteryboxes.menus.*"
+    unlock-icons: "mysteryboxes.icons.*"
+    unlock-openings: "mysteryboxes.open.*"
+    unlock-craftings: "mysteryboxes.craft.*"
+
+mysql-settings:
+    enabled: false
+    credentials:
+        host: "value"
+        port: "3306"
+        name: "value"
+        user: "value"
+        pass: "value"
+        variables: "autoReconnect=true&useSSL=false"
+
+open-limit-upgrades:
+    upgrade-2: 100
+    upgrade-3: 200
+    upgrade-4: 400
+    upgrade-5: 800
+    upgrade-6: 1600
+    upgrade-7: 3200
+    upgrade-8: 6400
+    upgrade-9: 12800
+
+vault-settings:
+    open-permission: "mysteryboxes.mystery-vault.open"
+    boxes-alert:
+        enabled: true
+        boxes-required: 1
+        message: "&8[&dMysteryBoxes&8]: &eYou have some Mystery Boxes available. Come and open them!"
+
+vault-holograms-settings:
+    enabled: true
+    refresh-rate: 20
+    render-distance: 50
+    hologram-lines:
+        boxes-placeholder: "&cMystery Boxes >&e{BOXES_AVAILABLE}&c<"
+        dust-placeholder: "&cMystery Dust >&e{DUST_AVAILABLE}&c<"
+        mystery-vault:
+        - "{BOXES_PLACEHOLDER}"
+        - "{DUST_PLACEHOLDER}"
+        - "&bMystery Vault"
+        - "&e&lCLICK ME"
+    block-offsets:
+        x: 0.5
+        y: 0.0
+        z: 0.5
+
+vault-particles-settings:
+    enabled: true
+    circle-size: 0.85
+    particle-type: CRIT_MAGIC
+    particle-offsets:
+        x: 0
+        y: 0
+        z: 0
+    block-offsets:
+        x: 0.5
+        y: 0.5
+        z: 0.5

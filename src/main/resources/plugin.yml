@@ -1,0 +1,13 @@
+name: MysteryBoxes
+website: https://www.spigotmc.org/resources/12330/
+author: xeRicker
+
+version: 380-classic341
+main: me.xericker.mysteryboxes.Main
+
+depend: [EffectLib, ProtocolLib]
+
+commands:
+  mysteryboxes:
+    description: Type "/mb commands" for a list of commands.
+    aliases: [mb]

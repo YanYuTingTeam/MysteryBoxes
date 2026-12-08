@@ -1,0 +1,64 @@
+menu-settings:
+    title: "Craft Boxes"
+    rows: 6
+    hide-uncraftable-boxes: true
+icon-settings:
+    icon-craft-box:
+        icon-builder:
+            icon-lore:
+            - "&7Cost: &d{DUST_COST} Mystery Dust"
+            - "{BOX_DESCRIPTION}"
+            - ""
+            - "{TRY_RESULT}"
+    icon-go-back:
+        enabled: true
+        animated: true
+        icon-slot: 49
+        permission: "mysteryboxes.icon-craft-boxes.go-back"
+        icon-builder:
+            1:
+                icon-name: "&aGo Back"
+                icon-lore:
+                - "&6Click to Return"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aGo Back"
+                icon-lore:
+                - "&eClick to Return"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+    icon-previous-menu:
+        enabled: true
+        animated: true
+        icon-slot: 48
+        permission: "mysteryboxes.icon-craft-boxes.previous-menu"
+        icon-builder:
+            1:
+                icon-name: "&aPrevious Menu"
+                icon-lore:
+                - "&6Click to Return"
+                icon-type: COMPASS
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aPrevious Menu"
+                icon-lore:
+                - "&eClick to Return"
+                icon-type: COMPASS
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""

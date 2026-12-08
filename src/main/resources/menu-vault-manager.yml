@@ -1,0 +1,142 @@
+menu-settings:
+    title: "Mystery Vault Manager"
+    rows: 6
+icon-settings:
+    icon-vault-editor:
+        enabled: true
+        animated: true
+        icon-slot: 13
+        permission: "mysteryboxes.icon-vault-manager.vault-editor"
+        icon-builder:
+            1:
+                icon-name: "&aMystery Vault Editor"
+                icon-lore:
+                - ""
+                - "&7Switch between the edit modes."
+                - "&7Once enabled, interact with"
+                - "&7blocks to create or remove."
+                - ""
+                - "§7How to Use:"
+                - "§f• Left Click §7to Remove"
+                - "§f• Right Click §7to Create"
+                - ""
+                - "&7Hold &fSHIFT &7during the"
+                - "&7click to disable the editor."
+                - ""
+                - "&6Click to Filter"
+                icon-type: ENDER_CHEST
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aMystery Vault Editor"
+                icon-lore:
+                - ""
+                - "&7Switch between the edit modes."
+                - "&7Once enabled, interact with"
+                - "&7blocks to create or remove."
+                - ""
+                - "§7How to Use:"
+                - "§f• Left Click §7to Remove"
+                - "§f• Right Click §7to Create"
+                - ""
+                - "&7Hold &fSHIFT &7during the"
+                - "&7click to disable the editor."
+                - ""
+                - "&eClick to Filter"
+                icon-type: ENDER_CHEST
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+    icon-vault-list:
+        enabled: true
+        animated: true
+        icon-slot: 31
+        permission: "mysteryboxes.icon-vault-manager.vault-list"
+        icon-builder:
+            1:
+                icon-name: "&aMystery Vault List"
+                icon-lore:
+                - ""
+                - "&7View all Mystery Vaults"
+                - "&7which have been created"
+                - "&7on this server."
+                - ""
+                - "&6Click to Open"
+                icon-type: BOOK
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aMystery Vault List"
+                icon-lore:
+                - ""
+                - "&7View all Mystery Vaults"
+                - "&7which have been created"
+                - "&7on this server."
+                - ""
+                - "&eClick to Open"
+                icon-type: BOOK
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+    icon-go-back:
+        enabled: true
+        animated: true
+        icon-slot: 49
+        permission: "mysteryboxes.icon-vault-manager.go-back"
+        icon-builder:
+            1:
+                icon-name: "&aGo Back"
+                icon-lore:
+                - "&6Click to Return"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aGo Back"
+                icon-lore:
+                - "&eClick to Return"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+    icon-previous-menu:
+        enabled: true
+        animated: true
+        icon-slot: 48
+        permission: "mysteryboxes.icon-vault-manager.previous-menu"
+        icon-builder:
+            1:
+                icon-name: "&aPrevious Menu"
+                icon-lore:
+                - "&6Click to Return"
+                icon-type: COMPASS
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aPrevious Menu"
+                icon-lore:
+                - "&eClick to Return"
+                icon-type: COMPASS
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""

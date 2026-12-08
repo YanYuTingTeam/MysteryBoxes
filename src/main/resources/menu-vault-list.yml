@@ -1,0 +1,56 @@
+menu-settings:
+    title: "Mystery Vault List"
+    rows: 6
+icon-settings:
+    icon-go-back:
+        enabled: true
+        animated: true
+        icon-slot: 49
+        permission: "mysteryboxes.icon-vault-list.go-back"
+        icon-builder:
+            1:
+                icon-name: "&aGo Back"
+                icon-lore:
+                - "&6Click to Return"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aGo Back"
+                icon-lore:
+                - "&eClick to Return"
+                icon-type: ARROW
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+    icon-previous-menu:
+        enabled: true
+        animated: true
+        icon-slot: 48
+        permission: "mysteryboxes.icon-vault-list.previous-menu"
+        icon-builder:
+            1:
+                icon-name: "&aPrevious Menu"
+                icon-lore:
+                - "&6Click to Return"
+                icon-type: COMPASS
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aPrevious Menu"
+                icon-lore:
+                - "&eClick to Return"
+                icon-type: COMPASS
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""

@@ -1,0 +1,30 @@
+menu-settings:
+    title: "Menu List"
+    rows: 6
+icon-settings:
+    icon-close:
+        enabled: true
+        animated: true
+        icon-slot: 49
+        permission: "mysteryboxes.icon-menu-list.close"
+        icon-builder:
+            1:
+                icon-name: "&aClose"
+                icon-lore:
+                - "&6Click to Close"
+                icon-type: BARRIER
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""
+            2:
+                icon-name: "&aClose"
+                icon-lore:
+                - "&eClick to Close"
+                icon-type: BARRIER
+                icon-data: 0
+                player-head: false
+                player-head-owner: "{PLAYER}"
+                custom-head: false
+                custom-head-value: ""

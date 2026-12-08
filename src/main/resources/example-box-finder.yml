@@ -1,0 +1,22 @@
+general-settings:
+    box-id: common-box
+
+playtime-points-settings:
+    points-gained: 5
+    afk-penalty: 2
+    reset-points-on-quit: false
+
+box-find-settings:
+    points-threshold: 100
+    chance-to-find: 10
+    guaranteed-box: 200
+
+title-settings:
+    find-title-enabled: true
+    find-title-top: "&e✭&7✭✭"
+    find-title-bottom: "&7You found a &bMystery Box"
+
+sound-settings:
+    find-sounds-enabled: true
+    find-sounds:
+    - ENTITY_PLAYER_LEVELUP;1.0;1.0

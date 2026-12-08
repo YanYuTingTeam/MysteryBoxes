@@ -1,0 +1,43 @@
+# Slots are zero based, as in the 2018 configuration.
+menus:
+  craft-enabled: true
+  statistics-enabled: true
+  craft-slot: 48
+  statistics-slot: 49
+  start-slot: 0
+  group-boxes: true
+  open-confirmation: true
+animations:
+  common-box: 1
+  rare-box: 2
+  epic-box: 3
+  crafted-box: 4
+text:
+  vault: "Mystery Vault"
+  craft: "Craft Boxes"
+  confirm: "Are you sure?"
+  manager: "Mystery Vault Manager"
+  one: "&aYES"
+  multiple: "&aYES"
+  back: "&cNO"
+  go-back: "&7Click to go back!"
+  open-one: "&7Open one {BOX}&7."
+  open-multiple: "&7Open up to five {BOX}&7."
+  available: "&7Available: &b{AVAILABLE} Mystery Boxes"
+  click-open: "&eClick to open!"
+  irreversible: "&c&oThis process can't be undone!"
+  craft-label: "&aCraft Boxes"
+  craft-price: "&7Cost: &b{COST} Mystery Dust"
+  dust: "&7Available: &b{DUST} Mystery Dust"
+  statistics: "&aStatistics"
+  opened: "&7Mystery Boxes opened: &b{OPENED}"
+  crafted: "&7Mystery Boxes crafted: &b{CRAFTED}"
+  holo-title: "&bMystery Vault"
+  holo-action: "&e&lRIGHT CLICK"
+
+  gained: "&7Dust Gained: &b{GAINED}"
+  time: "&7Time Spent: &b{TIME}s"
+  description-1: "&7Open the Mystery Box to get"
+  description-2: "&7various items. The items' "
+  description-3: "&7quality is based on the"
+  description-4: "&7rarity of the Mystery Box."
