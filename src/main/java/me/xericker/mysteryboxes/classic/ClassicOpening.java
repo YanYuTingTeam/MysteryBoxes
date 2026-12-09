@@ -18,6 +18,7 @@ import me.xericker.mysteryboxes.other.CustomHead;
 import me.xericker.mysteryboxes.playerdata.playerdata.PlayerData;
 import me.xericker.mysteryboxes.playerdata.playerdata.PlayerDataManager;
 import me.xericker.mysteryboxes.utils.ItemStackUtils;
+import org.bukkit.ChatColor;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -102,8 +103,10 @@ public final class ClassicOpening extends BukkitRunnable {
             }
             orbiters.clear();
          } else if (tick == sequence.rewardTick) {
-            removeDisplay(gift);
-            removeDisplay(title);
+            if (!sequence.keepGiftDuringResult) {
+               removeDisplay(gift);
+               removeDisplay(title);
+            }
             settle();
             if (closed) return;
             release();
@@ -232,14 +235,25 @@ public final class ClassicOpening extends BukkitRunnable {
       Location center = giftCenter();
       // The batch shares one reveal. Individual grants still use each drop's own configuration.
       String name = box.getConfigFile().getString("falling-mystery-box-loot-name", first.getAnimationSettings().secondStateBoxBottomName);
-      showLabel(center.clone().add(0, sequence.labelOffset + sequence.lineSpacing, 0), first.getAnimationSettings().secondStateBoxTopName, first);
-      showLabel(center.clone().add(0, sequence.labelOffset, 0), name, first);
+      String top = PlaceholderUtils.translate(player, box, first, first.getAnimationSettings().secondStateBoxTopName);
+      double y = sequence.labelOffset + (sequence.keepGiftDuringResult ? -sequence.lineSpacing : sequence.lineSpacing);
+      // Many boxes use the box name again as their reward heading. Keep the original title instead.
+      if (!sequence.keepGiftDuringResult || hasDistinctHeading(title.getCustomName(), top)) {
+         showLabel(center.clone().add(0, y, 0), top);
+         y -= sequence.lineSpacing;
+      }
+      showLabel(center.clone().add(0, y, 0), PlaceholderUtils.translate(player, box, first, name));
       revealEffects.play(center, box, first, player);
    }
 
-   private void showLabel(Location position, String name, BoxLoot loot) {
+   static boolean hasDistinctHeading(String title, String heading) {
+      String visible = ChatColor.stripColor(heading).trim();
+      return !visible.isEmpty() && !visible.equals(ChatColor.stripColor(title).trim());
+   }
+
+   private void showLabel(Location position, String name) {
       ArmorStand label = spawnDisplay(position);
-      label.setCustomName(PlaceholderUtils.translate(player, box, loot, name));
+      label.setCustomName(name);
       label.setCustomNameVisible(true);
    }
 

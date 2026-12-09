@@ -17,7 +17,7 @@ animation:
   timing:
     burst-tick: 120
     hover-ticks: 40
-    result-ticks: 35 # Reward labels remain visible after settlement.
+    result-ticks: 35 # Reward display duration after the firework (20 ticks = 1 second).
   orbit:
     count: 4 # Equally spaced satellites (1 to 16).
     small: true # Legacy armor stands support two helmet sizes: true = small, false = full size.
@@ -27,6 +27,7 @@ animation:
     height: 0.5 # Helmet centre, measured from the vault block's bottom.
     period-ticks: 80
   gift:
+    keep-during-result: true # Keep the gift and its title until the reward labels disappear. False removes both at the firework.
     # Leave empty to use the box's own display item.
     texture-url: 'https://textures.minecraft.net/texture/6cef9aa14e884773eac134a4ee8972063f466de678363cf7b1a21a85b7'
     start-height: 0.5

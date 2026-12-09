@@ -18,6 +18,7 @@ final class OpeningSequence {
    final int burstTick;
    final int rewardTick;
    final int resultTicks;
+   final boolean keepGiftDuringResult;
    final double labelOffset;
    final double lineSpacing;
    final int orbitCount;
@@ -47,6 +48,7 @@ final class OpeningSequence {
       int hover = integer(config, "timing.hover-ticks", 40, 4, 1200);
       rewardTick = burstTick + hover;
       resultTicks = integer(config, "timing.result-ticks", 35, 1, 1200);
+      keepGiftDuringResult = config.getBoolean("gift.keep-during-result", true);
       labelOffset = decimal(config, "hologram.label-offset", -0.18, -4, 4);
       lineSpacing = decimal(config, "hologram.line-spacing", 0.26, 0.1, 2);
       orbitCount = integer(config, "orbit.count", 4, 1, 16);

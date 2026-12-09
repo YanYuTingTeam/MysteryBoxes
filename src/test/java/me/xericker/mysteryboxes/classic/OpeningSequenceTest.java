@@ -13,6 +13,20 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class OpeningSequenceTest {
+   @Test public void keepingTheGiftDoesNotRescheduleSettlementOrResults() {
+      YamlConfiguration config = new YamlConfiguration();
+      assertTrue(new OpeningSequence(config).keepGiftDuringResult);
+      config.set("gift.keep-during-result", false);
+      config.set("timing.result-ticks", 50);
+      OpeningSequence legacy = new OpeningSequence(config);
+      assertFalse(legacy.keepGiftDuringResult);
+      assertEquals(160, legacy.rewardTick);
+      assertEquals(50, legacy.resultTicks);
+      assertFalse(ClassicOpening.hasDistinctHeading("§aBox", "§7Box"));
+      assertFalse(ClassicOpening.hasDistinctHeading("Box", "§7"));
+      assertTrue(ClassicOpening.hasDistinctHeading("Box", "Rare prize"));
+   }
+
    @Test public void giftReachesApexEarlyAndSpinsUntilBurst() {
       OpeningSequence sequence = new OpeningSequence(new YamlConfiguration());
       assertEquals(0.5, sequence.giftHeight(0), 1e-8);
