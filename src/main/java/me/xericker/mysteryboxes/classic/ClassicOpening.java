@@ -156,7 +156,7 @@ public final class ClassicOpening extends BukkitRunnable {
       if (orbit == null) orbit = sequence.orbitMaterial;
       orbitHelmetOffset = helmetOffset(orbit, sequence.smallOrbiters);
       for (int i = 0; i < sequence.orbitCount; i++) {
-         ArmorStand satellite = spawnDisplay(origin);
+         ArmorStand satellite = spawnDisplay(sequence.orbiterFeet(origin, 0, i, orbitHelmetOffset));
          satellite.setSmall(sequence.smallOrbiters);
          satellite.setHelmet(new ItemStack(orbit));
          orbiters.add(satellite);
@@ -196,10 +196,7 @@ public final class ClassicOpening extends BukkitRunnable {
    private void moveOrbiters() {
       Location giftCenter = helmetCenter(gift, giftHelmetOffset);
       for (int i = 0; i < orbiters.size(); i++) {
-         double angle = sequence.orbitAngle(tick, i);
-         Location feet = origin.clone().add(sequence.orbitRadius * Math.cos(angle), sequence.orbitHeight - orbitHelmetOffset,
-               sequence.orbitRadius * Math.sin(angle));
-         feet.setYaw((float)Math.toDegrees(angle));
+         Location feet = sequence.orbiterFeet(origin, tick, i, orbitHelmetOffset);
          ArmorStand satellite = orbiters.get(i);
          if (satellite.teleport(feet)) {
             sequence.linkParticles(tick, giftCenter, helmetCenter(satellite, orbitHelmetOffset));

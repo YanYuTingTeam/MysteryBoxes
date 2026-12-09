@@ -22,6 +22,7 @@ animation:
     count: 4 # Equally spaced satellites (1 to 16).
     small: true # Legacy armor stands support two helmet sizes: true = small, false = full size.
     material: ENDER_CHEST
+    facing: SOUTH # Fixed world direction for all orbiters: NORTH, EAST, SOUTH or WEST.
     radius: 1.35
     height: 0.5 # Helmet centre, measured from the vault block's bottom.
     period-ticks: 80

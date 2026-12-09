@@ -86,6 +86,26 @@ public class OpeningSequenceTest {
       }
    }
 
+   @Test public void orbitersMoveAroundTheGiftWithoutChangingWorldFacing() {
+      YamlConfiguration config = new YamlConfiguration();
+      org.bukkit.Location origin = new org.bukkit.Location(null, 4, 60, -3, 72, -37);
+      for (String facing : new String[]{null, "SOUTH", " east ", "WEST", "NORTH", "invalid"}) {
+         config.set("orbit.facing", facing);
+         OpeningSequence sequence = new OpeningSequence(config);
+         float expected = " east ".equals(facing) ? -90 : "WEST".equals(facing) ? 90 : "NORTH".equals(facing) ? 180 : 0;
+         for (int i = 0; i < sequence.orbitCount; i++) {
+            for (int tick = 0; tick < sequence.burstTick; tick++) {
+               org.bukkit.Location feet = sequence.orbiterFeet(origin, tick, i, 1);
+               assertEquals(expected, feet.getYaw(), 0);
+               assertEquals(0, feet.getPitch(), 0);
+               double angle = sequence.orbitAngle(tick, i);
+               assertEquals(4 + sequence.orbitRadius * Math.cos(angle), feet.getX(), 1e-8);
+               assertEquals(-3 + sequence.orbitRadius * Math.sin(angle), feet.getZ(), 1e-8);
+            }
+         }
+      }
+   }
+
    @Test public void orbitCountIsBoundedAndFullSizeCanBeSelected() {
       YamlConfiguration config = new YamlConfiguration();
       config.set("orbit.count", 0);

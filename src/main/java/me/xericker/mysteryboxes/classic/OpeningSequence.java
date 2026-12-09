@@ -24,6 +24,7 @@ final class OpeningSequence {
    final boolean smallOrbiters;
    final double orbitRadius;
    final double orbitHeight;
+   private final float orbitYaw;
    final Material orbitMaterial;
    final String giftTexture;
    private final int orbitPeriod;
@@ -52,6 +53,7 @@ final class OpeningSequence {
       smallOrbiters = config.getBoolean("orbit.small", true);
       orbitRadius = decimal(config, "orbit.radius", 1.35, 0.05, 8);
       orbitHeight = decimal(config, "orbit.height", 0.5, 0, 8);
+      orbitYaw = facingYaw(config.getString("orbit.facing", "SOUTH"));
       orbitPeriod = integer(config, "orbit.period-ticks", 80, 1, 1200);
       Material material = Material.matchMaterial(config.getString("orbit.material", "ENDER_CHEST"));
       orbitMaterial = material == null ? Material.ENDER_CHEST : material;
@@ -135,6 +137,24 @@ final class OpeningSequence {
 
    float giftYaw(int tick) {
       return (float) (tick * spinSpeed % 360);
+   }
+
+   private static float facingYaw(String facing) {
+      switch (facing.trim().toUpperCase(Locale.ROOT)) {
+         case "EAST": return -90F;
+         case "WEST": return 90F;
+         case "NORTH": return 180F;
+         default: return 0F; // SOUTH (+Z), also used for unrecognized values.
+      }
+   }
+
+   Location orbiterFeet(Location origin, int tick, int index, double helmetOffset) {
+      double angle = orbitAngle(tick, index);
+      Location feet = origin.clone().add(orbitRadius * Math.cos(angle), orbitHeight - helmetOffset,
+            orbitRadius * Math.sin(angle));
+      feet.setYaw(orbitYaw);
+      feet.setPitch(0);
+      return feet;
    }
 
    double orbitAngle(int tick, int index) {
