@@ -10,6 +10,7 @@ import me.xericker.mysteryboxes.Main;
 import me.xericker.mysteryboxes.core.PermissionUtils;
 import me.xericker.mysteryboxes.core.boxes.manager.Box;
 import me.xericker.mysteryboxes.core.boxes.manager.BoxManager;
+import me.xericker.mysteryboxes.core.boxes.utils.BoxIconUtils;
 import me.xericker.mysteryboxes.core.craftings.CraftEventCore;
 import me.xericker.mysteryboxes.core.craftings.CraftTryResults;
 import me.xericker.mysteryboxes.core.openings.OpenEventCore;
@@ -22,7 +23,10 @@ import me.xericker.mysteryboxes.menus.MenuManager.MenuType;
 import me.xericker.mysteryboxes.playerdata.playerdata.PlayerData;
 import me.xericker.mysteryboxes.playerdata.playerdata.PlayerDataManager;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -112,31 +116,44 @@ public final class ClassicMenus implements Listener {
             for (int i = 0; i < copies; i++) {
                while (slot < inv.getSize() && inv.getItem(slot) != null && inv.getItem(slot).getType() != Material.AIR) slot++;
                if (slot >= inv.getSize()) break;
-               String hint;
-               if (craft) {
-                  CraftTryResults.CraftTryResult result = CraftTryResults.getCraftFeedback(player, box);
-                  hint = result == CraftTryResults.CraftTryResult.CLICK_TO_CRAFT ? "Â§eClick to craft!" : "Â§cNot available!";
-               } else {
-                  OpenTryResults.OpenTryResult result = OpenTryResults.getTryResult(player, box, 1);
-                  hint = result == OpenTryResults.OpenTryResult.CLICK_TO_OPEN ? ClassicSettings.text("click-open") :
-                     (result == OpenTryResults.OpenTryResult.NO_PERMISSION ? "Â§cNo permission!" : "Â§cNot available!");
-               }
-               String balance = craft ? dust(data) : ClassicSettings.text("available").replace("{AVAILABLE}", String.valueOf(owned));
-               List<String> lore = new ArrayList<>(Arrays.asList("",
-                     ClassicSettings.text("description-1"), ClassicSettings.text("description-2"), ClassicSettings.text("description-3"),
-                     ClassicSettings.text("description-4"), ""));
-               if (craft) lore.add(ClassicSettings.text("craft-price").replace("{COST}", String.valueOf(box.getCraftingSettings().requiredDust)));
-               lore.add(balance);
-               lore.add("");
-               lore.add(hint);
-               ItemStack icon = item(box.getIconSettings().iconType, 1, box.getBoxSettings().boxName, lore.toArray(new String[0]));
-               icon.setDurability(box.getIconSettings().iconData);
-               inv.setItem(slot, icon);
+               inv.setItem(slot, craft ? craftIcon(player, box) : vaultIcon(player, box, owned));
                screen.boxes.put(slot++, box);
             }
          }
       }
       player.openInventory(inv);
+   }
+
+   private static ItemStack craftIcon(Player player, Box box) {
+      String name = box.getBoxSettings().boxName;
+      String plainName = ChatColor.stripColor(name);
+      CraftTryResults.CraftTryResult result = CraftTryResults.getCraftFeedback(player, box);
+      String hint = result == CraftTryResults.CraftTryResult.CLICK_TO_CRAFT ? ClassicSettings.text("click-craft")
+            : CraftTryResults.translateTryResult(box, result, "{TRY_RESULT}");
+      ItemStack icon = BoxIconUtils.getCraftBoxIcon(player, box, false, result);
+      icon.setAmount(1);
+      ItemMeta meta = icon.getItemMeta();
+      meta.setDisplayName(ClassicSettings.text("craft-item-name").replace("{BOX}", name));
+      meta.addEnchant(Enchantment.SILK_TOUCH, 1, true);
+      meta.removeItemFlags(ItemFlag.HIDE_ENCHANTS);
+      meta.setLore(Arrays.asList("", ClassicSettings.text("craft-description-1").replace("{BOX}", plainName),
+            ClassicSettings.text("craft-description-2").replace("{BOX}", plainName), "",
+            ClassicSettings.text("craft-price").replace("{COST}", String.valueOf(box.getCraftingSettings().requiredDust)),
+            "", ClassicSettings.text("irreversible"), hint));
+      icon.setItemMeta(meta);
+      return icon;
+   }
+
+   private static ItemStack vaultIcon(Player player, Box box, int owned) {
+      OpenTryResults.OpenTryResult result = OpenTryResults.getTryResult(player, box, 1);
+      String hint = result == OpenTryResults.OpenTryResult.CLICK_TO_OPEN ? ClassicSettings.text("click-open") :
+            (result == OpenTryResults.OpenTryResult.NO_PERMISSION ? "¡ìcNo permission!" : "¡ìcNot available!");
+      ItemStack icon = item(box.getIconSettings().iconType, 1, box.getBoxSettings().boxName, "",
+            ClassicSettings.text("description-1"), ClassicSettings.text("description-2"), ClassicSettings.text("description-3"),
+            ClassicSettings.text("description-4"), "", ClassicSettings.text("available").replace("{AVAILABLE}", String.valueOf(owned)),
+            "", hint);
+      icon.setDurability(box.getIconSettings().iconData);
+      return icon;
    }
 
    private static void managerButton(Inventory inventory, int slot, short color, String name) {
