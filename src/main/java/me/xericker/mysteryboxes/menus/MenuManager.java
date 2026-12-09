@@ -44,11 +44,19 @@ public class MenuManager implements Listener {
       }
    }
 
+   private static Sound endermanTeleportSound() {
+      try {
+         return Sound.valueOf("ENTITY_ENDERMEN_TELEPORT");
+      } catch (IllegalArgumentException legacy) {
+         return Sound.valueOf("ENDERMAN_TELEPORT"); // Bukkit 1.8
+      }
+   }
+
    public static void playMenuClickFeedback(Player player, MenuManager.MenuFeedback menuFeedback) {
       if (menuFeedback == MenuManager.MenuFeedback.SUCCESSFUL) {
          player.playSound(player.getLocation(), Sound.BLOCK_WOOD_BUTTON_CLICK_ON, 1.0F, 1.0F);
       } else if (menuFeedback == MenuManager.MenuFeedback.UNSUCCESSFUL) {
-         player.playSound(player.getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 1.0F, 1.0F);
+         player.playSound(player.getLocation(), endermanTeleportSound(), 1.0F, 1.0F);
       }
    }
 

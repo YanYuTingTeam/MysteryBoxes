@@ -3,6 +3,7 @@ package me.xericker.mysteryboxes.core.craftings;
 import me.xericker.mysteryboxes.config.instances.ConfigInstanceValues;
 import me.xericker.mysteryboxes.config.instances.LanguageInstanceValues;
 import me.xericker.mysteryboxes.core.PermissionUtils;
+import me.xericker.mysteryboxes.menus.MenuManager;
 import me.xericker.mysteryboxes.core.boxes.manager.Box;
 import me.xericker.mysteryboxes.playerdata.playerdata.PlayerData;
 import me.xericker.mysteryboxes.playerdata.playerdata.PlayerDataManager;
@@ -39,6 +40,7 @@ public class CraftTryResults {
          return true;
       } else if (craftTryResult == CraftTryResults.CraftTryResult.NO_DUST) {
          player.sendMessage(box.getCraftingSettings().noDustMessage);
+         MenuManager.playMenuClickFeedback(player, MenuManager.MenuFeedback.UNSUCCESSFUL);
          return true;
       } else if (craftTryResult == CraftTryResults.CraftTryResult.DURING_OPENING) {
          player.sendMessage(LanguageInstanceValues.get(LanguageInstanceValues.LanguageValue.BOX_RELATED_PLAYER_DURING_OPENING));

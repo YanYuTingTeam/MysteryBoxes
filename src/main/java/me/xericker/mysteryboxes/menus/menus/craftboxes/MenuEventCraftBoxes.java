@@ -45,8 +45,6 @@ public class MenuEventCraftBoxes implements Listener {
                Box box = (Box)menuData.getMenuIcons().get(event.getSlot());
                if (CraftEventCore.tryCraft(player, box)) {
                   player.closeInventory();
-               } else {
-                  MenuManager.playMenuClickFeedback(player, MenuManager.MenuFeedback.UNSUCCESSFUL);
                }
             }
          }
