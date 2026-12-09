@@ -20,6 +20,7 @@ import me.xericker.mysteryboxes.events.EventEntityExplode;
 import me.xericker.mysteryboxes.events.EventEntityPickupItem;
 import me.xericker.mysteryboxes.events.EventEntityTarget;
 import me.xericker.mysteryboxes.events.EventItemMerge;
+import me.xericker.mysteryboxes.events.EventOpeningUnload;
 import me.xericker.mysteryboxes.events.EventPlayerArmorStandManipulate;
 import me.xericker.mysteryboxes.events.EventPlayerInteract;
 import me.xericker.mysteryboxes.events.EventPlayerInteractAtEntity;
@@ -222,6 +223,7 @@ public class Main extends JavaPlugin {
       try {
          PluginManager pluginManager = Bukkit.getPluginManager();
          pluginManager.registerEvents(new EventPlayerQuit(), this);
+         pluginManager.registerEvents(new EventOpeningUnload(), this);
          pluginManager.registerEvents(new EventPlayerJoin(), this);
          pluginManager.registerEvents(new EventPlayerInteractEntity(), this);
          pluginManager.registerEvents(new EventPlayerInteractAtEntity(), this);
