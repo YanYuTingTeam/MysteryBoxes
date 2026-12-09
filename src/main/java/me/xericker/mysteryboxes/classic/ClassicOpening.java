@@ -20,7 +20,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.Sound;
+import me.xericker.mysteryboxes.other.CustomHead;
 import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Player;
@@ -38,6 +38,14 @@ public final class ClassicOpening extends BukkitRunnable {
    private final int animation;
    private final List<BoxLoot> rewards;
    private final List<ArmorStand> displays = new ArrayList<>();
+   // Centre of a 1.12 full-size armour stand helmet relative to the entity's feet.
+   private static final double HELMET_OFFSET = 1.78;
+   private static final String GIFT_SKIN = "https://textures.minecraft.net/texture/6cef9aa14e884773eac134a4ee8972063f466de678363cf7b1a21a85b7";
+   private ArmorStand gift;
+   private ArmorStand title;
+   private ArmorStand resultLabel;
+   private final List<ArmorStand> orbiters = new ArrayList<>();
+   private final OpeningSequence.SoundSink sounds;
    private int tick;
    private int delivered;
    private boolean closed;
@@ -49,7 +57,8 @@ public final class ClassicOpening extends BukkitRunnable {
       this.vault = data.getClickedVault();
       this.animation = ClassicSettings.animation(box);
       this.origin = vault == null ? player.getLocation().add(player.getLocation().getDirection().setY(0).multiply(1.6))
-                                  : vault.getLocation().add(0.5, 0.4, 0.5);
+                                  : vault.getLocation().add(0.5, 0, 0.5);
+      this.sounds = (sound, volume, pitch) -> origin.getWorld().playSound(origin, sound, volume, pitch);
       this.rewards = OpenEventCore.getBoxLoots(box, amount);
    }
 
@@ -73,15 +82,20 @@ public final class ClassicOpening extends BukkitRunnable {
       if (!player.isOnline() || !origin.getWorld().equals(player.getWorld())) { finish(); return; }
       try {
          if (tick == 0) spawnDisplays();
-         int reveal = 92 + 10 * animation;
-         if (tick < reveal) {
-            for (int i = 0; i < displays.size(); i++) move(displays.get(i), i, reveal);
-            if (tick % 6 == 0) origin.getWorld().playSound(origin, Sound.BLOCK_NOTE_CHIME, 0.55F, 0.65F + tick / (float)reveal);
-         } else if (delivered < rewards.size() && (tick - reveal) % 4 == 0) {
-            int index = delivered++;
-            reveal(index);
+         OpeningSequence.play(tick, sounds);
+         if (tick <= OpeningSequence.BURST_TICK) moveGift();
+         if (tick < OpeningSequence.BURST_TICK) {
+            moveOrbiters();
+         } else if (tick == OpeningSequence.BURST_TICK) {
+            burst();
+         } else if (tick >= OpeningSequence.REWARD_TICK && delivered < rewards.size()
+               && (tick - OpeningSequence.REWARD_TICK) % 4 == 0) {
+            reveal(delivered++);
             if (closed) return;
-         } else if (tick > reveal + 4 * rewards.size() + 35) { finish(); return; }
+         } else if (tick > OpeningSequence.REWARD_TICK + 4 * rewards.size() + 35) {
+            finish();
+            return;
+         }
          tick++;
       } catch (RuntimeException error) {
          finish();
@@ -97,6 +111,9 @@ public final class ClassicOpening extends BukkitRunnable {
          String owner = box.getConfigFile().getString(prefix + "head-owner-name", "");
          if (!owner.isEmpty()) return me.xericker.mysteryboxes.utils.ItemStackUtils.getPlayerHead(owner, 1, true, null, null);
       }
+      if (first && animation == 1 && !box.getConfigFile().isSet(prefix + "type")) {
+         return CustomHead.headFromUrl(GIFT_SKIN);
+      }
       Material fallback = first ? Material.ENDER_CHEST : ClassicSettings.revealBlock(box);
       Material material = Material.matchMaterial(box.getConfigFile().getString(prefix + "type", fallback.name()));
       return new ItemStack(material == null ? fallback : material, 1, (short)box.getConfigFile().getInt(prefix + "data"));
@@ -106,72 +123,93 @@ public final class ClassicOpening extends BukkitRunnable {
       String stars = "✬✬✬✬";
       String label = box.getConfigFile().getString("falling-mystery-box-type-name", "&bMystery Box &7(&e" +
             stars.substring(0, animation) + "&8" + stars.substring(animation) + "&7)");
-      spawnDisplay(stageItem(true), ChatColor.translateAlternateColorCodes('&', label), false);
-      Material[] orbit = {Material.ENDER_CHEST, Material.GOLD_BLOCK, Material.EMERALD_BLOCK, Material.DIAMOND_BLOCK};
-      Material type = Material.matchMaterial(box.getConfigFile().getString("classic-orbit-material", orbit[animation - 1].name()));
-      for (int i = 0; i < 4; i++) spawnDisplay(new ItemStack(type == null ? orbit[animation - 1] : type), null, true);
+      gift = spawnDisplay();
+      gift.setHelmet(stageItem(true));
+      title = spawnDisplay();
+      title.setCustomName(ChatColor.translateAlternateColorCodes('&', label));
+      title.setCustomNameVisible(true);
+      Material[] defaults = {Material.ENDER_CHEST, Material.GOLD_BLOCK, Material.EMERALD_BLOCK, Material.DIAMOND_BLOCK};
+      Material type = Material.matchMaterial(box.getConfigFile().getString("classic-orbit-material", defaults[animation - 1].name()));
+      for (int i = 0; i < OpeningSequence.ORBITERS; i++) {
+         ArmorStand satellite = spawnDisplay();
+         satellite.setHelmet(new ItemStack(type == null ? defaults[animation - 1] : type));
+         orbiters.add(satellite);
+      }
    }
 
-   private void spawnDisplay(ItemStack item, String name, boolean small) {
+   private ArmorStand spawnDisplay() {
       ArmorStand stand = origin.getWorld().spawn(origin, ArmorStand.class);
       displays.add(stand);
-      OpenEventCore.updateEntity(stand, name);
-      stand.setSmall(small);
+      OpenEventCore.updateEntity(stand, null);
       stand.setMarker(true);
-      stand.setHelmet(item);
+      return stand;
    }
 
-   private void move(ArmorStand stand, int index, int duration) {
-      double phase = tick / (double)duration;
-      Location pos = origin.clone();
-      double rise = Math.min(1, phase * 3);
-      if (index == 0) {
-         pos.add(0, 0.1 + rise * 0.7, 0);
-      } else {
-         double angle = (index - 1) * Math.PI / 2 + tick * (0.075 + animation * 0.018);
-         double radius = (0.4 + 0.6 * rise) * (1 - 0.6 * Math.max(0, (phase - 0.7) / 0.3));
-         double arc = animation == 1 ? 0 : Math.sin(angle * 2 + phase * Math.PI) * animation * 0.055;
-         pos.add(radius * Math.cos(angle), -0.15 + arc, radius * Math.sin(angle));
-         if (tick % 2 == 0) {
-            double[][] colors = {{0.68,0.12,0.8},{1,0.65,0.08},{0.02,0.8,0.28},{0.03,0.85,1}};
-            double[] rgb = colors[animation - 1];
-            Location particle = pos.clone().add(0, 0.8, 0);
-            particle.getWorld().spawnParticle(Particle.REDSTONE, particle, 0, rgb[0], rgb[1], rgb[2], 1);
-            particle.getWorld().spawnParticle(Particle.FIREWORKS_SPARK, particle, 1, 0, 0, 0, 0);
+   private Location giftCenter() {
+      return origin.clone().add(0, OpeningSequence.giftHeight(tick), 0);
+   }
+
+   private void moveGift() {
+      Location center = giftCenter();
+      Location feet = center.clone().subtract(0, HELMET_OFFSET, 0);
+      feet.setYaw(origin.getYaw() + tick * 4.5F);
+      gift.teleport(feet);
+      // Marker nameplates render half a block above their anchor. Keep the title
+      // on the gift and the result on a separate line above it.
+      if (tick <= OpeningSequence.RISE_TICKS) title.teleport(center.subtract(0, 0.18, 0));
+   }
+
+   private void moveOrbiters() {
+      double radius = OpeningSequence.orbitRadius(tick);
+      for (int i = 0; i < orbiters.size(); i++) {
+         double angle = OpeningSequence.orbitAngle(tick, i);
+         double bob = animation == 1 ? 0 : Math.sin(angle * 2 + tick * 0.04) * animation * 0.055;
+         Location feet = origin.clone().add(radius * Math.cos(angle), 0.65 + bob - HELMET_OFFSET, radius * Math.sin(angle));
+         feet.setYaw((float)Math.toDegrees(angle));
+         orbiters.get(i).teleport(feet);
+         if (animation != 1 && tick % 2 == 0) {
+            Location particles = feet.add(0, HELMET_OFFSET, 0);
+            double red = animation == 2 ? 1 : 0.03;
+            double green = animation == 2 ? 0.65 : 0.85;
+            double blue = animation == 4 ? 1 : 0.12;
+            particles.getWorld().spawnParticle(Particle.REDSTONE, particles, 0, red, green, blue, 1);
+            particles.getWorld().spawnParticle(Particle.FIREWORKS_SPARK, particles, 1, 0, 0, 0, 0);
          }
       }
-      pos.setYaw(origin.getYaw() + tick * (6 + animation));
-      stand.teleport(pos);
-      if (index == 0 && phase > 0.65 && tick % 2 == 0) {
-         pos.getWorld().spawnParticle(Particle.ENCHANTMENT_TABLE, stand.getEyeLocation(), 16, 0.4, 0.4, 0.4, 0.4);
-      }
+   }
+
+   private void burst() {
+      for (ArmorStand satellite : orbiters) satellite.remove();
+      Location center = giftCenter();
+      World world = center.getWorld();
+      world.spawnParticle(Particle.LAVA, center, 12, 0.18, 0.18, 0.18, 0);
+      world.spawnParticle(Particle.FLAME, center, 14, 0.16, 0.16, 0.16, 0.04);
+      if (box.getConfigFile().getBoolean("effects.particle-wave.enabled")) particleWave(center);
+   }
+
+   private boolean hasRevealAppearance() {
+      return animation != 1 || box.getConfigFile().isSet("falling2-mystery-box-type")
+            || box.getConfigFile().isSet("falling2-mystery-box-head-texture")
+            || box.getConfigFile().getBoolean("use-player-head-instead-of-block");
    }
 
    private void reveal(int index) {
       boolean unlimited = Boolean.parseBoolean(ConfigInstanceValues.get(ConfigValue.UNLOCK_BOXES));
       if (!unlimited && data.getBoxes(box) <= 0) { finish(); return; }
       BoxLoot loot = rewards.get(index);
-      ArmorStand stand = displays.get(0);
-      String label = box.getConfigFile().getString("falling-mystery-box-loot-name", "&rLoot: {LOOT_NAME}");
-      stand.setCustomName(ChatColor.translateAlternateColorCodes('&',label.replace("{LOOT_NAME}", loot.getLootSettings().lootName)));
-      Location loc = stand.getEyeLocation();
-      World world = loc.getWorld();
       if (index == 0) {
-         for (int i = 1; i < displays.size(); i++) displays.get(i).remove();
-         stand.setHelmet(stageItem(false));
-         world.spawnParticle(Particle.LAVA, loc, 15, 0.3, 0.3, 0.3, 0);
-         world.spawnParticle(Particle.FLAME, loc, 40, 0.3, 0.3, 0.3, 0.05);
-         world.spawnParticle(Particle.SMOKE_NORMAL, loc, 40, 0.3, 0.3, 0.3, 0.05);
-         world.playSound(loc, Sound.ENTITY_GENERIC_EXPLODE, 0.8F, 1F);
-         if (box.getConfigFile().getBoolean("effects.particle-wave.enabled")) particleWave(loc);
+         if (hasRevealAppearance()) gift.setHelmet(stageItem(false));
+         resultLabel = spawnDisplay();
+         resultLabel.teleport(giftCenter().add(0, 0.09, 0));
+         resultLabel.setCustomNameVisible(true);
       }
-      world.spawnParticle(Particle.EXPLOSION_NORMAL, loc, 12, 0.3, 0.3, 0.3, 0.05);
-      world.spawnParticle(Particle.CRIT_MAGIC, loc, 12, 0.25, 0.25, 0.25, 0.05);
+      String label = box.getConfigFile().getString("falling-mystery-box-loot-name", "&rLoot: {LOOT_NAME}");
+      resultLabel.setCustomName(ChatColor.translateAlternateColorCodes('&', label.replace("{LOOT_NAME}", loot.getLootSettings().lootName)));
       if (!unlimited) data.setBoxes(box, data.getBoxes(box) - 1);
       data.setStatistic(PlayerData.Statistic.BOXES_OPENED, data.getStatistic(PlayerData.Statistic.BOXES_OPENED) + 1);
       data.setLastOpening(Calendar.getInstance().getTime());
       ClassicRewards.grant(player, data, box, loot);
-      if (index == 0 && !closed) me.xericker.mysteryboxes.core.openings.shorter.OpenEffectsShort.effectLootReveal(stand, box, loot, player, false);
+      if (index == 0 && !closed) me.xericker.mysteryboxes.core.openings.shorter.OpenEffectsShort.effectLootReveal(gift, box, loot, player, false);
    }
 
    private void particleWave(Location center) {
