@@ -152,7 +152,7 @@ public final class ClassicOpening extends BukkitRunnable {
       ItemStack giftHelmet = giftItem();
       gift.setHelmet(giftHelmet);
       giftHelmetOffset = helmetOffset(giftHelmet.getType(), false);
-      title = spawnDisplay(origin);
+      title = spawnDisplay(giftCenter().add(0, sequence.labelOffset, 0));
       title.setCustomName(PlaceholderUtils.translate(player, box, box.getBoxSettings().boxName));
       title.setCustomNameVisible(true);
       Material orbit = Material.matchMaterial(box.getConfigFile().getString("classic-orbit-material", sequence.orbitMaterial.name()));
@@ -236,13 +236,12 @@ public final class ClassicOpening extends BukkitRunnable {
       // The batch shares one reveal. Individual grants still use each drop's own configuration.
       String name = box.getConfigFile().getString("falling-mystery-box-loot-name", first.getAnimationSettings().secondStateBoxBottomName);
       String top = PlaceholderUtils.translate(player, box, first, first.getAnimationSettings().secondStateBoxTopName);
-      double y = sequence.labelOffset + (sequence.keepGiftDuringResult ? -sequence.lineSpacing : sequence.lineSpacing);
+      double rewardY = sequence.labelOffset + (sequence.keepGiftDuringResult ? sequence.lineSpacing : 0);
       // Many boxes use the box name again as their reward heading. Keep the original title instead.
       if (!sequence.keepGiftDuringResult || hasDistinctHeading(title.getCustomName(), top)) {
-         showLabel(center.clone().add(0, y, 0), top);
-         y -= sequence.lineSpacing;
+         showLabel(center.clone().add(0, rewardY + sequence.lineSpacing, 0), top);
       }
-      showLabel(center.clone().add(0, y, 0), PlaceholderUtils.translate(player, box, first, name));
+      showLabel(center.clone().add(0, rewardY, 0), PlaceholderUtils.translate(player, box, first, name));
       revealEffects.play(center, box, first, player);
    }
 

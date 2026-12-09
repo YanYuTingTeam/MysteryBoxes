@@ -49,7 +49,7 @@ final class OpeningSequence {
       rewardTick = burstTick + hover;
       resultTicks = integer(config, "timing.result-ticks", 35, 1, 1200);
       keepGiftDuringResult = config.getBoolean("gift.keep-during-result", true);
-      labelOffset = decimal(config, "hologram.label-offset", -0.18, -4, 4);
+      labelOffset = decimal(config, "hologram.label-offset", 0.45, -4, 4);
       lineSpacing = decimal(config, "hologram.line-spacing", 0.26, 0.1, 2);
       orbitCount = integer(config, "orbit.count", 4, 1, 16);
       smallOrbiters = config.getBoolean("orbit.small", true);

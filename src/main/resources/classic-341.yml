@@ -35,8 +35,8 @@ animation:
     rise-ticks: 60 # Time to reach the apex (20 ticks = 1 second; 1 to burst-tick). Spin until the lava burst, then face the opener until reveal.
     spin-degrees-per-tick: 4.5
   hologram:
-    label-offset: -0.18
-    line-spacing: 0.26
+    label-offset: 0.45 # Gift title Y offset in blocks from the gift model centre; positive moves it up.
+    line-spacing: 0.26 # Vertical gap between text lines. The reward appears one line above the retained title.
   particles:
     rise-interval-ticks: 2
     links:
