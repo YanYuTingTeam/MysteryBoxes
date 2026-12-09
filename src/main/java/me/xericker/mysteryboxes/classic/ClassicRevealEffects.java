@@ -10,10 +10,15 @@ import me.xericker.mysteryboxes.core.boxes.manager.data.FireworkObject;
 import me.xericker.mysteryboxes.core.boxes.manager.data.SoundObject;
 import me.xericker.mysteryboxes.core.boxes.manager.data.lootreveals.LootRevealItemConfetti;
 import org.bukkit.Chunk;
+import org.bukkit.Color;
+import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
+import org.bukkit.entity.Firework;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.FireworkMeta;
+import org.bukkit.metadata.MetadataValue;
 import org.bukkit.util.Vector;
 
 /** Runs on the opening's clock so unloading the vault also removes its confetti. */
@@ -36,8 +41,13 @@ final class ClassicRevealEffects {
          }
       }
       if (loot.getFireworkSettings().enabled) {
-         fireworks.addAll(loot.getFireworkSettings().fireworks);
-         fireworkDisplay = ClassicSettings.revealFirework();
+         if (ClassicSettings.useWhiteRocket()) {
+            // The batch has one main gift and one native detonation, at its final display centre.
+            detonateWhiteRocket(center, Main.getMetadataValue(), Main.getFixedMetadataValue());
+         } else {
+            fireworks.addAll(loot.getFireworkSettings().fireworks);
+            fireworkDisplay = ClassicSettings.revealFirework();
+         }
       }
       if (box.getLootRevealLightning().isBoxLightningEnabled()) {
          center.getWorld().spigot().strikeLightningEffect(center, true);
@@ -46,6 +56,20 @@ final class ClassicRevealEffects {
          player.getWorld().spigot().strikeLightningEffect(player.getLocation(), true);
       }
       if (box.getLootRevealItemConfetti().isEnabled()) confetti = box.getLootRevealItemConfetti();
+   }
+
+   static void detonateWhiteRocket(Location center, String metadataKey, MetadataValue marker) {
+      // 1.12 sends the rocket item to viewers on spawn. Setting its star afterwards
+      // can deliver the detonation packet before the client learns the colour.
+      Firework rocket = center.getWorld().spawn(center, Firework.class, firework -> {
+         FireworkMeta meta = firework.getFireworkMeta();
+         meta.setPower(0);
+         meta.addEffect(FireworkEffect.builder().with(FireworkEffect.Type.BALL).withColor(Color.WHITE).build());
+         firework.setFireworkMeta(meta);
+         firework.setVelocity(new Vector());
+         firework.setMetadata(metadataKey, marker);
+      });
+      rocket.detonate();
    }
 
    static boolean isBlast(String sound) {

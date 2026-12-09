@@ -9,7 +9,7 @@ import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.util.Vector;
 
-/** A rocket detonation also plays a client-side blast. Draw the configured sparks directly. */
+/** Particle renderer for servers that opt into the prize's own shapes and colours. */
 final class SilentFirework {
    private static final double GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
    private static final double[][] CREEPER = {
@@ -19,41 +19,20 @@ final class SilentFirework {
       {-0.2, 0.3}, {-0.5, 0.3}
    };
 
-   private final boolean whiteBall;
    private final int points;
    private final double radius;
    final int fadeTicks;
 
    SilentFirework(ConfigurationSection animation) {
-      whiteBall = animation.getBoolean("reveal-firework.white-ball.enabled", true);
-      // Existing installations keep their prize-effect geometry when they select that style.
-      String path = whiteBall ? "reveal-firework.white-ball." : "reveal-firework.";
-      points = OpeningSequence.integer(animation, path + "points", whiteBall ? 40 : 24, 8, 64);
-      radius = OpeningSequence.decimal(animation, path + "radius", whiteBall ? 1.6 : 0.8, 0.1, 3);
-      fadeTicks = OpeningSequence.integer(animation, path + "fade-ticks", whiteBall ? 10 : 5, 1, 20);
+      String path = "reveal-firework.";
+      points = OpeningSequence.integer(animation, path + "points", 24, 8, 64);
+      radius = OpeningSequence.decimal(animation, path + "radius", 0.8, 0.1, 3);
+      fadeTicks = OpeningSequence.integer(animation, path + "fade-ticks", 5, 1, 20);
    }
 
    void display(Location center, List<FireworkObject> fireworks, int age) {
-      if (whiteBall) {
-         if (age % 2 == 0 || age == fadeTicks) whiteBurst(center, age);
-      } else if (age == 0 || age == fadeTicks) {
+      if (age == 0 || age == fadeTicks) {
          for (FireworkObject firework : fireworks) prizeBurst(center, firework, age > 0, points, radius);
-      }
-   }
-
-   private void whiteBurst(Location center, int age) {
-      // Native rocket sparks travel between frames. Re-emit along the same rays as they slow and fall.
-      double t = (double)age / fadeTicks;
-      double distance = radius * (1 - (1 - t) * (1 - t));
-      double fall = radius * 0.2 * t * t;
-      float speed = (float)(2 * radius / fadeTicks * (1 - t));
-      float downwardSpeed = (float)(0.4 * radius * t / fadeTicks);
-      for (int i = 0; i < points; i++) {
-         if (t >= 0.75 && i % 2 == 0) continue;
-         Vector ray = direction(Type.BALL, i, points, 0);
-         Location spark = center.clone().add(ray.getX() * distance, ray.getY() * distance - fall, ray.getZ() * distance);
-         ClassicParticles.emit(spark, Effect.FIREWORKS_SPARK, (float)ray.getX() * speed,
-               (float)ray.getY() * speed - downwardSpeed, (float)ray.getZ() * speed, 1F, 0);
       }
    }
 

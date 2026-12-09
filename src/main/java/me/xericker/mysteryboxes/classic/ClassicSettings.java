@@ -57,6 +57,7 @@ public final class ClassicSettings {
    }
 
    static OpeningSequence sequence() { return sequence; }
+   static boolean useWhiteRocket() { return settings.getBoolean("animation.reveal-firework.white-ball.enabled", true); }
    static SilentFirework revealFirework() { return revealFirework; }
 }
 

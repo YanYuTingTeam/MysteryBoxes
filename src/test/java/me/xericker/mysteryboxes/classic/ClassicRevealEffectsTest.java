@@ -9,53 +9,64 @@ import java.util.List;
 import me.xericker.mysteryboxes.core.boxes.manager.Box;
 import me.xericker.mysteryboxes.core.boxes.manager.data.BoxLoot;
 import me.xericker.mysteryboxes.core.boxes.manager.data.FireworkObject;
+import org.bukkit.Color;
 import org.bukkit.Effect;
+import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.meta.FireworkMeta;
+import org.bukkit.metadata.MetadataValue;
+import org.bukkit.util.Consumer;
+import org.bukkit.util.Vector;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class ClassicRevealEffectsTest {
-   @Test public void upgradingOriginalFireworkConfigShowsTheFullWhiteBurst() throws Exception {
-      List<Location> sparks = new ArrayList<>();
-      List<Float> upwardSpeeds = new ArrayList<>();
-      World world = particleWorld(new World.Spigot() {
-         @Override public void playEffect(Location location, Effect effect, int id, int data, float x, float y, float z,
-               float speed, int count, int radius) {
-            assertEquals(Effect.FIREWORKS_SPARK, effect);
-            assertEquals(0, count); // A directional packet carries one moving spark.
-            sparks.add(location);
-            upwardSpeeds.add(y * speed);
+   @Test public void whiteRocketIsConfiguredBeforeSpawnAndDetonatedAtTheGift() {
+      List<String> events = new ArrayList<>();
+      FireworkMeta meta = stub(FireworkMeta.class, (proxy, method, args) -> {
+         switch (method.getName()) {
+            case "setPower": assertEquals(0, args[0]); return null;
+            case "addEffect":
+               FireworkEffect star = (FireworkEffect) args[0];
+               assertEquals(FireworkEffect.Type.BALL, star.getType());
+               assertEquals(Arrays.asList(Color.WHITE), star.getColors());
+               events.add("white star");
+               return null;
+            default: throw new AssertionError(method.getName());
          }
       });
-      Location center = new Location(world, 0, 70, 0);
-      YamlConfiguration oldAnimation = new YamlConfiguration();
-      oldAnimation.loadFromString("reveal-firework:\n  points: 24\n  radius: 0.8\n  fade-ticks: 5\n");
-      SilentFirework renderer = new SilentFirework(oldAnimation);
-      List<FireworkObject> configured = new BoxLoot(commonBox(), "mysteryloot").getFireworkSettings().fireworks;
-      renderer.display(center, configured, 0);
-      assertEquals(40, sparks.size());
-      assertEquals(10, renderer.fadeTicks);
-      for (Location spark : sparks) assertEquals(0, spark.toVector().distanceSquared(center.toVector()), 0);
-      assertTrue(upwardSpeeds.stream().anyMatch(v -> v > 0.1));
-      assertTrue(upwardSpeeds.stream().anyMatch(v -> v < -0.1));
+      MetadataValue marker = stub(MetadataValue.class, (proxy, method, args) -> { throw new AssertionError(); });
+      Firework rocket = stub(Firework.class, (proxy, method, args) -> {
+         switch (method.getName()) {
+            case "getFireworkMeta": return meta;
+            case "setFireworkMeta": assertSame(meta, args[0]); events.add("applied"); return null;
+            case "setVelocity": assertEquals(new Vector(), args[0]); events.add("stationary"); return null;
+            case "setMetadata": assertEquals("box", args[0]); assertSame(marker, args[1]); events.add("tagged"); return null;
+            case "detonate": events.add("detonated"); return null;
+            default: throw new AssertionError(method.getName());
+         }
+      });
+      Location gift = new Location(null, 12.5, 70.4, -9.5);
+      gift.setWorld(stub(World.class, (proxy, method, args) -> {
+         assertEquals("spawn", method.getName());
+         assertSame(gift, args[0]);
+         assertSame(Firework.class, args[1]);
+         @SuppressWarnings("unchecked") Consumer<Firework> configure = (Consumer<Firework>) args[2];
+         configure.accept(rocket);
+         events.add("spawned");
+         return rocket;
+      }));
+      ClassicRevealEffects.detonateWhiteRocket(gift, "box", marker);
+      assertEquals(Arrays.asList("white star", "applied", "stationary", "tagged", "spawned", "detonated"), events);
+   }
 
-      double lastWidth = 0;
-      for (int age = 2; age <= renderer.fadeTicks; age += 2) {
-         sparks.clear();
-         renderer.display(center, configured, age);
-         double width = sparks.stream().mapToDouble(Location::getX).max().getAsDouble()
-               - sparks.stream().mapToDouble(Location::getX).min().getAsDouble();
-         assertTrue(width > lastWidth);
-         assertTrue(sparks.stream().anyMatch(p -> p.getZ() > 0));
-         assertTrue(sparks.stream().anyMatch(p -> p.getY() < center.getY()));
-         lastWidth = width;
-      }
-      assertTrue(lastWidth > 2.5);
-      assertTrue(sparks.size() < 40);
+   private static <T> T stub(Class<T> type, java.lang.reflect.InvocationHandler handler) {
+      return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, handler));
    }
 
    @Test public void optingIntoPrizeAppearanceShowsConfiguredInitialAndFadeColors() {
@@ -73,7 +84,6 @@ public class ClassicRevealEffectsTest {
       };
       Location center = new Location(particleWorld(particles), 0, 70, 0);
       YamlConfiguration animation = new YamlConfiguration();
-      animation.set("reveal-firework.white-ball.enabled", false);
       animation.set("reveal-firework.points", 8);
       SilentFirework renderer = new SilentFirework(animation);
       renderer.display(center, fireworks, 0);

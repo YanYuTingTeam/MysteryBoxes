@@ -61,10 +61,7 @@ animation:
   reveal-firework:
     # Each prize's firework-settings.enabled controls whether a burst is shown.
     white-ball:
-      enabled: true # Set false to use the prize's configured shapes and colors.
-      points: 40
-      radius: 1.6
-      fade-ticks: 10
+      enabled: true # Detonate one native white rocket at the main gift. False uses the prize's particle shapes and colors.
     # Rendering settings for prize shapes and colors.
     points: 24
     radius: 0.8
