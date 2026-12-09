@@ -12,15 +12,39 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class OpeningSequenceTest {
-   @Test public void giftRisesUntilBurstAndHoldsItsPose() {
+   @Test public void giftReachesApexEarlyAndKeepsSpinningUntilReveal() {
       OpeningSequence sequence = new OpeningSequence(new YamlConfiguration());
       assertEquals(0.5, sequence.giftHeight(0), 1e-8);
-      assertEquals(1.45, sequence.giftHeight(60), 1e-8);
-      assertEquals(2.4, sequence.giftHeight(120), 1e-8);
-      assertEquals(sequence.giftHeight(120), sequence.giftHeight(159), 0);
-      assertEquals(sequence.giftYaw(120), sequence.giftYaw(159), 0);
+      assertEquals(1.45, sequence.giftHeight(30), 1e-8);
+      for (int tick = 60; tick < sequence.rewardTick; tick++) {
+         assertEquals(2.4, sequence.giftHeight(tick), 1e-8);
+         assertEquals(tick * 4.5 % 360, sequence.giftYaw(tick), 1e-6);
+      }
       assertEquals(120, sequence.burstTick);
       assertEquals(160, sequence.rewardTick);
+   }
+
+   @Test public void riseDurationCanChangeWithoutReschedulingBurstOrReward() {
+      YamlConfiguration config = new YamlConfiguration();
+      config.set("gift.rise-ticks", 40);
+      OpeningSequence sequence = new OpeningSequence(config);
+      assertEquals(1.45, sequence.giftHeight(20), 1e-8);
+      assertEquals(2.4, sequence.giftHeight(40), 1e-8);
+      assertEquals(120, sequence.burstTick);
+      assertEquals(160, sequence.rewardTick);
+   }
+
+   @Test public void riseDurationIsAtLeastOneTickAndNoLongerThanTheBurstDelay() {
+      YamlConfiguration config = new YamlConfiguration();
+      config.set("gift.rise-ticks", 0);
+      OpeningSequence fast = new OpeningSequence(config);
+      assertEquals(0.5, fast.giftHeight(0), 1e-8);
+      assertEquals(2.4, fast.giftHeight(1), 1e-8);
+      config.set("timing.burst-tick", 20);
+      config.set("gift.rise-ticks", 80);
+      OpeningSequence capped = new OpeningSequence(config);
+      assertEquals(1.45, capped.giftHeight(10), 1e-8);
+      assertEquals(2.4, capped.giftHeight(20), 1e-8);
    }
 
    @Test public void ringStartsAtFullRadiusWithFourEvenlySpacedChests() {

@@ -29,6 +29,7 @@ final class OpeningSequence {
    private final int orbitPeriod;
    private final double startHeight;
    private final double riseDistance;
+   private final int riseTicks;
    private final double spinSpeed;
    private final boolean risingNotes;
    private final boolean burstSound;
@@ -56,6 +57,7 @@ final class OpeningSequence {
       orbitMaterial = material == null ? Material.ENDER_CHEST : material;
       startHeight = decimal(config, "gift.start-height", 0.5, 0, 8);
       riseDistance = decimal(config, "gift.rise-distance", 1.9, 0, 8);
+      riseTicks = integer(config, "gift.rise-ticks", 60, 1, burstTick);
       spinSpeed = decimal(config, "gift.spin-degrees-per-tick", 4.5, -360, 360);
       String texture = config.getString("gift.texture-url");
       giftTexture = texture == null ? "" : texture.trim();
@@ -128,11 +130,11 @@ final class OpeningSequence {
    }
 
    double giftHeight(int tick) {
-      return startHeight + riseDistance * Math.min(tick, burstTick) / burstTick;
+      return startHeight + riseDistance * Math.min(tick, riseTicks) / riseTicks;
    }
 
    float giftYaw(int tick) {
-      return (float) (Math.min(tick, burstTick) * spinSpeed % 360);
+      return (float) (tick * spinSpeed % 360);
    }
 
    double orbitAngle(int tick, int index) {

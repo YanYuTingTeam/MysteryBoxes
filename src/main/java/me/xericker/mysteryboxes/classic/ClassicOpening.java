@@ -91,12 +91,11 @@ public final class ClassicOpening extends BukkitRunnable {
          if (!player.isOnline() || (vault == null && !origin.getWorld().equals(player.getWorld()))) { finish(); return; }
          if (tick == 0) spawnDisplays();
          sequence.play(tick, sounds);
+         if (tick < sequence.rewardTick) moveGift();
          if (tick < sequence.burstTick) {
-            moveGift();
             moveOrbiters();
             sequence.risingParticles(origin, tick);
          } else if (tick == sequence.burstTick) {
-            moveGift();
             sequence.lavaBurst(helmetCenter(gift, giftHelmetOffset));
             for (ArmorStand satellite : orbiters) {
                sequence.lavaBurst(helmetCenter(satellite, orbitHelmetOffset));
