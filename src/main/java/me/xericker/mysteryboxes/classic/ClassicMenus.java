@@ -94,7 +94,7 @@ public final class ClassicMenus implements Listener {
             inv.setItem(49, item(Material.ARROW, 1, ClassicSettings.text("go-back")));
          } else {
             if (ClassicSettings.enabled("craft") && PermissionUtils.hasMenuPermission(player, MenuType.CRAFT_BOXES)) {
-               inv.setItem(ClassicSettings.slot("craft-slot", 48, 54), item(Material.ANVIL, 1, ClassicSettings.text("craft-label"), dust(data)));
+               inv.setItem(ClassicSettings.slot("craft-slot", 48, 54), item(Material.ANVIL, 1, ClassicSettings.text("craft-label"), "", ClassicSettings.text("craftl1"), ClassicSettings.text("craftl2"), "", dust(data), "", ClassicSettings.text("clicktoview")));
             }
             if (ClassicSettings.enabled("statistics")) inv.setItem(ClassicSettings.slot("statistics-slot", 49, 54), item(Material.BOOK, 1, ClassicSettings.text("statistics"),
                   dust(data), ClassicSettings.text("gained").replace("{GAINED}", String.valueOf(data.getStatistic(PlayerData.Statistic.DUST_GAINED))),
