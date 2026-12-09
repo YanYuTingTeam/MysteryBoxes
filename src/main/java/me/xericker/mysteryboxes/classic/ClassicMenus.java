@@ -81,8 +81,8 @@ public final class ClassicMenus implements Listener {
       if (screen.page == Page.CONFIRM) {
          String available = ClassicSettings.text("available").replace("{AVAILABLE}", String.valueOf(data.getAvailableBoxes(screen.selected)));
          String name = screen.selected.getBoxSettings().boxName;
-         inv.setItem(11, item(Material.ENDER_CHEST, 1, ClassicSettings.text("one"), "", ClassicSettings.text("open-one").replace("{BOX}", name), "", available, "", ClassicSettings.text("click-open")));
-         inv.setItem(15, item(Material.ENDER_CHEST, 5, ClassicSettings.text("multiple"), "", ClassicSettings.text("open-multiple").replace("{BOX}", name), "", available, "", ClassicSettings.text("click-open")));
+         inv.setItem(11, item(Material.ENDER_CHEST, 1, ClassicSettings.text("one"), "", ClassicSettings.text("open-one").replace("{BOX}", name), "", available, "", ClassicSettings.text("irreversible"), ClassicSettings.text("click-open")));
+         inv.setItem(15, item(Material.ENDER_CHEST, 5, ClassicSettings.text("multiple"), "", ClassicSettings.text("open-multiple").replace("{BOX}", name), "", available, "", ClassicSettings.text("irreversible"), ClassicSettings.text("click-open")));
          inv.setItem(13, item(Material.BARRIER, 1, ClassicSettings.text("back"), ClassicSettings.text("go-back")));
       } else if (screen.page == Page.MANAGER) {
          managerButton(inv, 12, (short)5, "§aAdd Mode");

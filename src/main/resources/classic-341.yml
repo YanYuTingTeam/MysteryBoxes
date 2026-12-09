@@ -82,6 +82,7 @@ text:
   open-multiple: "&7Open up to five {BOX}&7."
   available: "&7Available: &b{AVAILABLE} Mystery Boxes"
   click-open: "&eClick to open!"
+  irreversible: "&c&oThis process can't be undone!"
   craft-label: "&aCraft Boxes"
   craft-price: "&7Cost: &b{COST} Mystery Dust"
   dust: "&7Available: &b{DUST} Mystery Dust"
