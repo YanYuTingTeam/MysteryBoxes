@@ -147,12 +147,18 @@ public final class ClassicMenus implements Listener {
    private static ItemStack vaultIcon(Player player, Box box, int owned) {
       OpenTryResults.OpenTryResult result = OpenTryResults.getTryResult(player, box, 1);
       String hint = result == OpenTryResults.OpenTryResult.CLICK_TO_OPEN ? ClassicSettings.text("click-open") :
-            (result == OpenTryResults.OpenTryResult.NO_PERMISSION ? "¡ìcNo permission!" : "¡ìcNot available!");
-      ItemStack icon = item(box.getIconSettings().iconType, 1, box.getBoxSettings().boxName, "",
+            (result == OpenTryResults.OpenTryResult.NO_PERMISSION ? "Â§cNo permission!" : "Â§cNot available!");
+      ItemStack icon = item(box.getIconSettings().iconType, 1, box.getIconSettings().iconName, "",
             ClassicSettings.text("description-1"), ClassicSettings.text("description-2"), ClassicSettings.text("description-3"),
             ClassicSettings.text("description-4"), "", ClassicSettings.text("available").replace("{AVAILABLE}", String.valueOf(owned)),
             "", hint);
       icon.setDurability(box.getIconSettings().iconData);
+      if (box.getIconSettings().iconGlow) {
+         ItemMeta meta = icon.getItemMeta();
+         meta.addEnchant(Enchantment.SILK_TOUCH, 1, true);
+         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+         icon.setItemMeta(meta);
+      }
       return icon;
    }
 
