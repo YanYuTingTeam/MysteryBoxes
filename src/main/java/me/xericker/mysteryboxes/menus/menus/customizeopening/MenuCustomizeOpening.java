@@ -105,7 +105,7 @@ public class MenuCustomizeOpening implements Listener {
          public void run() {
             inventory.clear();
             Box box = playerData.getBoxToOpen();
-            int boxesAvailable = playerData.getBoxes(box);
+            int boxesAvailable = playerData.getAvailableBoxes(box);
             int boxesToOpen = playerData.getBoxesToOpen();
             int i = 9;
 

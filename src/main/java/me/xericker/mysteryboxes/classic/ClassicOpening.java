@@ -2,10 +2,9 @@ package me.xericker.mysteryboxes.classic;
 
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.Set;
 import me.xericker.mysteryboxes.Main;
 import me.xericker.mysteryboxes.config.instances.ConfigInstanceValues;
 import me.xericker.mysteryboxes.config.instances.ConfigInstanceValues.ConfigValue;
@@ -31,15 +30,14 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 /** One opening owns its display entities, vault reservation and pending rewards. */
 public final class ClassicOpening extends BukkitRunnable {
-   private static final Map<UUID, ClassicOpening> active = new HashMap<>();
-   // Centre of a full-size armour stand helmet relative to the entity's feet.
-   private static final double HELMET_OFFSET = 1.78;
+   private static final Set<ClassicOpening> active = new HashSet<>();
    private final Player player;
    private final PlayerData data;
    private final Box box;
    private final Vault vault;
    private final Location origin;
    private final List<BoxLoot> rewards;
+   private final PlayerData.BoxReservation reservation;
    private final OpeningSequence sequence = ClassicSettings.sequence();
    private final OpeningSequence.SoundSink sounds;
    private final ClassicRevealEffects revealEffects = new ClassicRevealEffects();
@@ -47,6 +45,8 @@ public final class ClassicOpening extends BukkitRunnable {
    private final List<ArmorStand> orbiters = new ArrayList<>();
    private ArmorStand gift;
    private ArmorStand title;
+   private double giftHelmetOffset;
+   private double orbitHelmetOffset;
    private int tick;
    private boolean released;
    private boolean closed;
@@ -60,24 +60,27 @@ public final class ClassicOpening extends BukkitRunnable {
                                   : vault.getLocation().add(0.5, 0, 0.5);
       this.sounds = (sound, volume, pitch) -> origin.getWorld().playSound(origin, sound, volume, pitch);
       this.rewards = OpenEventCore.getBoxLoots(box, amount);
+      boolean unlimited = Boolean.parseBoolean(ConfigInstanceValues.get(ConfigValue.UNLOCK_BOXES));
+      this.reservation = data.reserveBoxes(box, unlimited ? 0 : amount);
    }
 
    public static void start(Player player, Box box, int amount) {
       if (box == null || amount < 1 || amount > 5 || OpenTryResults.sendTryResult(player, box, amount)) return;
       PlayerData data = PlayerDataManager.getPlayerData(player);
       ClassicOpening opening = new ClassicOpening(player, data, box, amount);
+      if (opening.reservation == null) return;
       // The result can remain visible after settlement, until the next opening uses this space.
-      for (ClassicOpening previous : new ArrayList<>(active.values())) {
-         if (previous.released && (previous.player.equals(player) || opening.vault != null && opening.vault == previous.vault)) {
-            previous.finish();
-         }
-      }
-      active.put(player.getUniqueId(), opening);
+      active.add(opening);
       data.setBusyOpening(true);
       if (opening.vault != null) opening.vault.setDuringOpening(true);
       try {
+         for (ClassicOpening previous : new ArrayList<>(active)) {
+            if (previous.released && previous.vault == opening.vault && (opening.vault != null || previous.player.equals(player))) {
+               previous.finish();
+            }
+         }
          opening.runTaskTimer(Main.getPlugin(), 1L, 1L);
-      } catch (RuntimeException error) {
+      } catch (RuntimeException | LinkageError error) {
          opening.finish();
          throw error;
       }
@@ -85,20 +88,21 @@ public final class ClassicOpening extends BukkitRunnable {
 
    @Override public void run() {
       try {
-         if (!player.isOnline() || !origin.getWorld().equals(player.getWorld())) { finish(); return; }
+         if (!player.isOnline() || (vault == null && !origin.getWorld().equals(player.getWorld()))) { finish(); return; }
          if (tick == 0) spawnDisplays();
          sequence.play(tick, sounds);
          if (tick < sequence.burstTick) {
             moveGift();
             moveOrbiters();
             sequence.risingParticles(origin, tick);
-         } else if (tick < sequence.rewardTick) {
-            if (tick == sequence.burstTick) {
-               moveGift();
-               for (ArmorStand satellite : orbiters) removeDisplay(satellite);
-               orbiters.clear();
+         } else if (tick == sequence.burstTick) {
+            moveGift();
+            sequence.lavaBurst(helmetCenter(gift, giftHelmetOffset));
+            for (ArmorStand satellite : orbiters) {
+               sequence.lavaBurst(helmetCenter(satellite, orbitHelmetOffset));
+               removeDisplay(satellite);
             }
-            sequence.burstParticles(origin, tick);
+            orbiters.clear();
          } else if (tick == sequence.rewardTick) {
             removeDisplay(gift);
             removeDisplay(title);
@@ -140,15 +144,19 @@ public final class ClassicOpening extends BukkitRunnable {
 
    private void spawnDisplays() {
       gift = spawnDisplay(origin);
-      gift.setHelmet(giftItem());
+      ItemStack giftHelmet = giftItem();
+      gift.setHelmet(giftHelmet);
+      giftHelmetOffset = helmetOffset(giftHelmet.getType(), false);
       title = spawnDisplay(origin);
-      String name = box.getConfigFile().getString("falling-mystery-box-type-name", box.getAnimationSettings().firstStateBoxName);
-      title.setCustomName(PlaceholderUtils.translate(player, box, name));
+      title.setCustomName(PlaceholderUtils.translate(player, box, box.getBoxSettings().boxName));
       title.setCustomNameVisible(true);
       Material orbit = Material.matchMaterial(box.getConfigFile().getString("classic-orbit-material", sequence.orbitMaterial.name()));
-      for (int i = 0; i < OpeningSequence.ORBITERS; i++) {
+      if (orbit == null) orbit = sequence.orbitMaterial;
+      orbitHelmetOffset = helmetOffset(orbit, sequence.smallOrbiters);
+      for (int i = 0; i < sequence.orbitCount; i++) {
          ArmorStand satellite = spawnDisplay(origin);
-         satellite.setHelmet(new ItemStack(orbit == null ? sequence.orbitMaterial : orbit));
+         satellite.setSmall(sequence.smallOrbiters);
+         satellite.setHelmet(new ItemStack(orbit));
          orbiters.add(satellite);
       }
    }
@@ -170,28 +178,44 @@ public final class ClassicOpening extends BukkitRunnable {
 
    private void moveGift() {
       Location center = giftCenter();
-      Location feet = center.clone().subtract(0, HELMET_OFFSET, 0);
+      Location feet = center.clone().subtract(0, giftHelmetOffset, 0);
       feet.setYaw(origin.getYaw() + sequence.giftYaw(tick));
       gift.teleport(feet);
       title.teleport(center.add(0, sequence.labelOffset, 0));
    }
 
    private void moveOrbiters() {
+      Location giftCenter = helmetCenter(gift, giftHelmetOffset);
       for (int i = 0; i < orbiters.size(); i++) {
          double angle = sequence.orbitAngle(tick, i);
-         Location feet = origin.clone().add(sequence.orbitRadius * Math.cos(angle), sequence.orbitHeight - HELMET_OFFSET,
+         Location feet = origin.clone().add(sequence.orbitRadius * Math.cos(angle), sequence.orbitHeight - orbitHelmetOffset,
                sequence.orbitRadius * Math.sin(angle));
          feet.setYaw((float)Math.toDegrees(angle));
-         orbiters.get(i).teleport(feet);
+         ArmorStand satellite = orbiters.get(i);
+         if (satellite.teleport(feet)) {
+            sequence.linkParticles(tick, giftCenter, helmetCenter(satellite, orbitHelmetOffset));
+         }
       }
    }
 
+   private static Location helmetCenter(ArmorStand stand, double offset) {
+      return stand.getLocation().add(0, offset, 0);
+   }
+
+   private static double helmetOffset(Material type, boolean small) {
+      // Feet to model centre with the vanilla 1.12 head transform. Keep the existing
+      // full-size anchor for custom display items with different model geometry.
+      double fullSize = 1.78;
+      if (type == Material.ENDER_CHEST) fullSize = 1.64944;
+      if (type == Material.SKULL_ITEM) fullSize = 1.73538;
+      // The child head layer scales its equipment to 70% and lowers its pivot.
+      return small ? 0.7 * fullSize - 0.28095 : fullSize;
+   }
+
    private void settle() {
-      boolean unlimited = Boolean.parseBoolean(ConfigInstanceValues.get(ConfigValue.UNLOCK_BOXES));
       BoxLoot first = null;
       for (BoxLoot loot : rewards) {
-         if (!unlimited && data.getBoxes(box) <= 0) break;
-         if (!unlimited) data.setBoxes(box, data.getBoxes(box) - 1);
+         if (!reservation.consumeOne()) break;
          data.setStatistic(PlayerData.Statistic.BOXES_OPENED, data.getStatistic(PlayerData.Statistic.BOXES_OPENED) + 1);
          data.setLastOpening(Calendar.getInstance().getTime());
          ClassicRewards.grant(player, data, box, loot);
@@ -223,13 +247,18 @@ public final class ClassicOpening extends BukkitRunnable {
       displays.clear();
    }
 
+   public static boolean isVirtualVaultBusy(Player player) {
+      return active.stream().anyMatch(opening -> opening.vault == null && !opening.released && opening.player.equals(player));
+   }
+
    public static void cancelFor(Player player) {
-      ClassicOpening opening = active.get(player.getUniqueId());
-      if (opening != null) opening.finish();
+      for (ClassicOpening opening : new ArrayList<>(active)) {
+         if (opening.player.equals(player)) opening.finish();
+      }
    }
 
    public static void unload(Chunk chunk) {
-      for (ClassicOpening opening : new ArrayList<>(active.values())) {
+      for (ClassicOpening opening : new ArrayList<>(active)) {
          if (opening.usesChunk(chunk)) opening.finish();
       }
    }
@@ -248,19 +277,20 @@ public final class ClassicOpening extends BukkitRunnable {
    }
 
    public static void unload(World world) {
-      for (ClassicOpening opening : new ArrayList<>(active.values())) {
+      for (ClassicOpening opening : new ArrayList<>(active)) {
          if (opening.origin.getWorld().equals(world)) opening.finish();
       }
    }
 
    public static void shutdown() {
-      for (ClassicOpening opening : new ArrayList<>(active.values())) opening.finish();
+      for (ClassicOpening opening : new ArrayList<>(active)) opening.finish();
    }
 
    private void release() {
       if (released) return;
       released = true;
-      data.setBusyOpening(false);
+      reservation.release();
+      data.setBusyOpening(active.stream().anyMatch(opening -> opening.data == data && !opening.released));
       if (vault != null) vault.setDuringOpening(false);
       data.setStatistic(PlayerData.Statistic.TIME_SPENT, data.getStatistic(PlayerData.Statistic.TIME_SPENT) + tick / 20);
    }
@@ -272,7 +302,7 @@ public final class ClassicOpening extends BukkitRunnable {
          removeDisplays();
          revealEffects.clear();
       } finally {
-         active.remove(player.getUniqueId(), this);
+         active.remove(this);
          release();
          try { cancel(); } catch (IllegalStateException notScheduled) { /* Scheduling failed on shutdown. */ }
       }

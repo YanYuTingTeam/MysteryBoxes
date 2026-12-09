@@ -17,6 +17,8 @@ public class PlayerData {
    private String playerName;
    private long expiryTime;
    private Map<Box, Integer> boxList = new HashMap<>();
+   // Pending openings reserve their own share. Only settled draws change the saved balance.
+   private final Map<Box, Integer> reservedBoxes = new HashMap<>();
    private Map<PlayerData.Statistic, Integer> statisticList = new HashMap<>();
    private List<LootHistory> lootHistoryList = new ArrayList<>();
    private Map<BoxFinder, Double> boxFinderPlayTimeList = new HashMap<>();
@@ -69,18 +71,55 @@ public class PlayerData {
    }
 
    public void setBoxes(Box box, int value) {
-      if (value < 0) {
-         value = 0;
+      this.boxList.put(box, Math.max(0, value));
+   }
+
+   public int getAvailableBoxes(Box box) {
+      return Math.max(0, getBoxes(box) - reservedBoxes.getOrDefault(box, 0));
+   }
+
+   public BoxReservation reserveBoxes(Box box, int count) {
+      if (count < 0 || count > getAvailableBoxes(box)) return null;
+      if (count > 0) reservedBoxes.merge(box, count, Integer::sum);
+      return new BoxReservation(box, count);
+   }
+
+   public final class BoxReservation {
+      private final Box box;
+      private final boolean unlimited;
+      private int remaining;
+
+      private BoxReservation(Box box, int remaining) {
+         this.box = box;
+         this.unlimited = remaining == 0;
+         this.remaining = remaining;
       }
 
-      this.boxList.put(box, value);
+      public boolean consumeOne() {
+         if (unlimited) return true;
+         if (remaining == 0 || getBoxes(box) == 0) return false;
+         release(1);
+         setBoxes(box, getBoxes(box) - 1);
+         return true;
+      }
+
+      public void release() {
+         if (remaining > 0) release(remaining);
+      }
+
+      private void release(int amount) {
+         remaining -= amount;
+         int total = reservedBoxes.get(box) - amount;
+         if (total == 0) reservedBoxes.remove(box);
+         else reservedBoxes.put(box, total);
+      }
    }
 
    public int getBoxesAvailable() {
       int boxesAvailable = 0;
 
       for (Box box : BoxManager.getBoxList()) {
-         boxesAvailable += this.getBoxes(box);
+         boxesAvailable += this.getAvailableBoxes(box);
       }
 
       return boxesAvailable;

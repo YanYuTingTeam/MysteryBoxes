@@ -19,6 +19,8 @@ animation:
     hover-ticks: 40
     result-ticks: 35 # Reward labels remain visible after settlement.
   orbit:
+    count: 4 # Equally spaced satellites (1 to 16).
+    small: true # Legacy armor stands support two helmet sizes: true = small, false = full size.
     material: ENDER_CHEST
     radius: 1.35
     height: 0.5 # Helmet centre, measured from the vault block's bottom.
@@ -34,27 +36,36 @@ animation:
     line-spacing: 0.26
   particles:
     rise-interval-ticks: 2
-    helix:
+    links:
       enabled: true
-      radius: 0.35
-      points-per-strand: 5
+      points-per-line: 12
+      color: 0x6453D2     # Blue-violet dust from the gift towards each orbiting chest.
+      tip-color: 0xFF477A # Pink-red dust at the chest end of each line.
+      tip-start: 0.72     # Fraction of the distance along each line.
     runes-enabled: true
     portal-enabled: true
-    flame:
+    lava:
       enabled: true
-      duration-ticks: 10
-      points: 20
+      count-per-box: 4 # One native lava splash at the gift and at each departing chest.
+      horizontal-spread: 0.20
+      vertical-spread: 0.14
   rising-notes-enabled: true
   burst-sound-enabled: true
   reveal-bass:
     enabled: true
     sound: BLOCK_NOTE_BASS # NOTE_BASS is the corresponding 1.8 name.
     volume: 1.0
-    delay-ticks: 20 # From the flame burst to the first bass attack.
+    delay-ticks: 20 # From the lava burst to the first bass attack.
     interval-ticks: 2
     pitches: [1.0, 0.7, 0.5]
-  # Firework type, colors and enabling still come from each prize.
   reveal-firework:
+    # Each prize's firework-settings.enabled controls whether a burst is shown.
+    white-ball:
+      enabled: true # Set false to use the prize's configured shapes and colors.
+      points: 40
+      radius: 1.6
+      fade-ticks: 10
+    # Rendering settings for prize shapes and colors.
     points: 24
     radius: 0.8
     fade-ticks: 5
@@ -71,7 +82,6 @@ text:
   open-multiple: "&7Open up to five {BOX}&7."
   available: "&7Available: &b{AVAILABLE} Mystery Boxes"
   click-open: "&eClick to open!"
-  irreversible: "&c&oThis process can't be undone!"
   craft-label: "&aCraft Boxes"
   craft-price: "&7Cost: &b{COST} Mystery Dust"
   dust: "&7Available: &b{DUST} Mystery Dust"

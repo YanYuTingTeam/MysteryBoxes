@@ -38,7 +38,7 @@ public class MenuEventCustomizeOpening implements Listener {
             && event.getAction() == InventoryAction.PICKUP_ALL) {
             Box box = playerData.getBoxToOpen();
             int boxesToOpen = playerData.getBoxesToOpen();
-            int boxesAvailable = playerData.getBoxes(box);
+            int boxesAvailable = playerData.getAvailableBoxes(box);
             boolean unlockBoxes = Boolean.parseBoolean(ConfigInstanceValues.get(ConfigInstanceValues.ConfigValue.UNLOCK_DUST));
             if (unlockBoxes && boxesAvailable < 1) {
                boxesAvailable = 1;

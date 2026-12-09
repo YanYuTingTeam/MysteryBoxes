@@ -94,8 +94,8 @@ public class MenuVault implements Listener {
                boolean unlockBoxes = Boolean.parseBoolean(ConfigInstanceValues.get(ConfigInstanceValues.ConfigValue.UNLOCK_BOXES));
 
                for (Box box : BoxManager.getBoxList()) {
-                  for (int i = 0; i < (!groupBoxesByType ? playerData.getBoxes(box) : 1); i++) {
-                     if ((box.getOpeningSettings().canBeOpen || !hideUnopenableBoxes) && (unlockBoxes || playerData.getBoxes(box) != 0)) {
+                  for (int i = 0; i < (!groupBoxesByType ? playerData.getAvailableBoxes(box) : 1); i++) {
+                     if ((box.getOpeningSettings().canBeOpen || !hideUnopenableBoxes) && (unlockBoxes || playerData.getAvailableBoxes(box) != 0)) {
                         boxes.add(box);
                      }
                   }

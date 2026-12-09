@@ -19,10 +19,49 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class ClassicRevealEffectsTest {
-   @Test public void particleFireworkShowsInitialAndFadeColorsWithoutARealRocketOrSound() {
+   @Test public void upgradingOriginalFireworkConfigShowsTheFullWhiteBurst() throws Exception {
+      List<Location> sparks = new ArrayList<>();
+      List<Float> upwardSpeeds = new ArrayList<>();
+      World world = particleWorld(new World.Spigot() {
+         @Override public void playEffect(Location location, Effect effect, int id, int data, float x, float y, float z,
+               float speed, int count, int radius) {
+            assertEquals(Effect.FIREWORKS_SPARK, effect);
+            assertEquals(0, count); // A directional packet carries one moving spark.
+            sparks.add(location);
+            upwardSpeeds.add(y * speed);
+         }
+      });
+      Location center = new Location(world, 0, 70, 0);
+      YamlConfiguration oldAnimation = new YamlConfiguration();
+      oldAnimation.loadFromString("reveal-firework:\n  points: 24\n  radius: 0.8\n  fade-ticks: 5\n");
+      SilentFirework renderer = new SilentFirework(oldAnimation);
+      List<FireworkObject> configured = new BoxLoot(commonBox(), "mysteryloot").getFireworkSettings().fireworks;
+      renderer.display(center, configured, 0);
+      assertEquals(40, sparks.size());
+      assertEquals(10, renderer.fadeTicks);
+      for (Location spark : sparks) assertEquals(0, spark.toVector().distanceSquared(center.toVector()), 0);
+      assertTrue(upwardSpeeds.stream().anyMatch(v -> v > 0.1));
+      assertTrue(upwardSpeeds.stream().anyMatch(v -> v < -0.1));
+
+      double lastWidth = 0;
+      for (int age = 2; age <= renderer.fadeTicks; age += 2) {
+         sparks.clear();
+         renderer.display(center, configured, age);
+         double width = sparks.stream().mapToDouble(Location::getX).max().getAsDouble()
+               - sparks.stream().mapToDouble(Location::getX).min().getAsDouble();
+         assertTrue(width > lastWidth);
+         assertTrue(sparks.stream().anyMatch(p -> p.getZ() > 0));
+         assertTrue(sparks.stream().anyMatch(p -> p.getY() < center.getY()));
+         lastWidth = width;
+      }
+      assertTrue(lastWidth > 2.5);
+      assertTrue(sparks.size() < 40);
+   }
+
+   @Test public void optingIntoPrizeAppearanceShowsConfiguredInitialAndFadeColors() {
       YamlConfiguration config = commonBox();
       config.set("loot-settings.mysteryloot.firework-settings.fireworks", Arrays.asList("BALL;false;false;0;RED;BLUE"));
-      FireworkObject firework = new BoxLoot(config, "mysteryloot").getFireworkSettings().fireworks.get(0);
+      List<FireworkObject> fireworks = new BoxLoot(config, "mysteryloot").getFireworkSettings().fireworks;
       List<Float> red = new ArrayList<>(), blue = new ArrayList<>();
       List<Effect> effects = new ArrayList<>();
       World.Spigot particles = new World.Spigot() {
@@ -32,20 +71,27 @@ public class ClassicRevealEffectsTest {
             if (effect == Effect.COLOURED_DUST) { red.add(x); blue.add(z); }
          }
       };
-      World world = (World) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{World.class},
-            (proxy, method, args) -> {
-               if (method.getName().equals("spigot")) return particles;
-               throw new AssertionError("Unexpected world call: " + method.getName());
-            });
-      Location center = new Location(world, 0, 70, 0);
-      SilentFirework.display(center, firework, false, 8, 1);
-      SilentFirework.display(center, firework, true, 8, 1);
+      Location center = new Location(particleWorld(particles), 0, 70, 0);
+      YamlConfiguration animation = new YamlConfiguration();
+      animation.set("reveal-firework.white-ball.enabled", false);
+      animation.set("reveal-firework.points", 8);
+      SilentFirework renderer = new SilentFirework(animation);
+      renderer.display(center, fireworks, 0);
+      renderer.display(center, fireworks, renderer.fadeTicks);
       assertTrue(effects.contains(Effect.FIREWORKS_SPARK));
       assertEquals(16, red.size());
       assertEquals(1F, red.get(0), 0);
       assertEquals(0F, blue.get(0), 0);
       assertEquals(0F, red.get(8), 0.001F);
       assertEquals(1F, blue.get(8), 0);
+   }
+
+   private World particleWorld(World.Spigot particles) {
+      return (World) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{World.class},
+            (proxy, method, args) -> {
+               if (method.getName().equals("spigot")) return particles;
+               throw new AssertionError("Unexpected world call: " + method.getName());
+            });
    }
 
    @Test public void rewardKeepsConfiguredNonBlastSoundAndHonorsDisabledFireworks() {
