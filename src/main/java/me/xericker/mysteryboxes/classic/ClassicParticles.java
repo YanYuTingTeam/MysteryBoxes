@@ -1,65 +1,68 @@
 package me.xericker.mysteryboxes.classic;
 
+import org.bukkit.Color;
 import org.bukkit.Effect;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 
 final class ClassicParticles {
    private final int riseInterval;
-   private final boolean helix;
-   private final double helixRadius;
-   private final int helixPoints;
+   private final boolean links;
+   private final int linkPoints;
+   private final Color linkColor;
+   private final Color tipColor;
+   private final double tipStart;
    private final boolean runes;
    private final boolean portal;
-   private final boolean flame;
-   private final int flameDuration;
-   private final int flamePoints;
+   private final boolean lava;
+   private final int lavaCount;
+   private final float horizontalSpread;
+   private final float verticalSpread;
 
-   ClassicParticles(ConfigurationSection config) {
+   ClassicParticles(ConfigurationSection config, int orbitCount) {
       riseInterval = OpeningSequence.integer(config, "particles.rise-interval-ticks", 2, 1, 20);
-      helix = config.getBoolean("particles.helix.enabled", true);
-      helixRadius = OpeningSequence.decimal(config, "particles.helix.radius", 0.35, 0.05, 4);
-      helixPoints = OpeningSequence.integer(config, "particles.helix.points-per-strand", 5, 1, 24);
+      // Retain explicit switches from classic-341 files installed before links and lava.
+      links = config.getBoolean("particles.links.enabled", config.getBoolean("particles.helix.enabled", true));
+      linkPoints = OpeningSequence.integer(config, "particles.links.points-per-line", 12, 2, 32);
+      linkColor = Color.fromRGB(OpeningSequence.integer(config, "particles.links.color", 0x6453D2, 0, 0xFFFFFF));
+      tipColor = Color.fromRGB(OpeningSequence.integer(config, "particles.links.tip-color", 0xFF477A, 0, 0xFFFFFF));
+      tipStart = OpeningSequence.decimal(config, "particles.links.tip-start", 0.72, 0, 1);
       runes = config.getBoolean("particles.runes-enabled", true);
       portal = config.getBoolean("particles.portal-enabled", true);
-      flame = config.getBoolean("particles.flame.enabled", true);
-      flameDuration = OpeningSequence.integer(config, "particles.flame.duration-ticks", 10, 1, 40);
-      flamePoints = OpeningSequence.integer(config, "particles.flame.points", 20, 1, 64);
+      lava = config.getBoolean("particles.lava.enabled", config.getBoolean("particles.flame.enabled", true));
+      int sites = orbitCount + 1;
+      int oldCount = OpeningSequence.integer(config, "particles.flame.points", 4 * sites, 1, 64);
+      lavaCount = OpeningSequence.integer(config, "particles.lava.count-per-box", (oldCount + sites - 1) / sites, 1, 32);
+      horizontalSpread = (float) OpeningSequence.decimal(config, "particles.lava.horizontal-spread", 0.20, 0, 2);
+      verticalSpread = (float) OpeningSequence.decimal(config, "particles.lava.vertical-spread", 0.14, 0, 2);
    }
 
-   void rise(Location origin, int tick, double start, double top, double base) {
+   void rise(Location origin, int tick, double top, double base) {
       if (tick % riseInterval != 0) return;
-      if (helix) {
-         for (int i = 1; i <= helixPoints; i++) {
-            double y = start + (top - start) * i / helixPoints;
-            double angle = tick * 0.18 - (y - start) * Math.PI * 2;
-            double x = helixRadius * Math.cos(angle);
-            double z = helixRadius * Math.sin(angle);
-            emit(origin.clone().add(x, y, z), Effect.COLOURED_DUST, 1, 0.04F, 0.05F, 1, 0);
-            // With legacy REDSTONE a red offset of exactly zero means vanilla red.
-            emit(origin.clone().add(-x, y, -z), Effect.COLOURED_DUST, 0.001F, 0.12F, 1, 1, 0);
-         }
-      }
       if (runes) emit(origin.clone().add(0, top, 0), Effect.FLYING_GLYPH, 0.25F, 0.2F, 0.25F, 0.55F, 2);
       if (portal && tick % (3 * riseInterval) == 0) {
          emit(origin.clone().add(0, base, 0), Effect.PORTAL, 0.36F, 0.15F, 0.36F, 0.12F, 2);
       }
    }
 
-   void burst(Location origin, int age, double base, double top) {
-      if (!flame || age < 0 || age >= flameDuration || age % 2 != 0) return;
-      double progress = age / (double) flameDuration;
-      for (int i = 0; i < flamePoints; i++) {
-         // Distribute the flames around the column, then carry them outward and down.
-         double band = (i + 0.5) / flamePoints;
-         double angle = i * Math.PI * (3 - Math.sqrt(5));
-         double x = Math.cos(angle);
-         double z = Math.sin(angle);
-         double radius = 0.18 + Math.sin(Math.PI * band) * (0.25 + progress);
-         double y = base + (top - base) * band - 0.55 * progress * progress;
-         Location position = origin.clone().add(x * radius, y, z * radius);
-         emit(position, Effect.FLAME, (float) x, (float) -progress, (float) z, 0.08F, 0);
+   void link(int tick, Location gift, Location satellite) {
+      if (!links || tick % riseInterval != 0) return;
+      double dx = satellite.getX() - gift.getX();
+      double dy = satellite.getY() - gift.getY();
+      double dz = satellite.getZ() - gift.getZ();
+      for (int i = 0; i < linkPoints; i++) {
+         double fraction = i / (double) (linkPoints - 1);
+         Location point = gift.clone().add(dx * fraction, dy * fraction, dz * fraction);
+         Color color = fraction < tipStart ? linkColor : tipColor;
+         // Zero-count legacy dust encodes RGB as offsets; zero red means vanilla red.
+         emit(point, Effect.COLOURED_DUST, Math.max(0.001F, color.getRed() / 255F),
+               color.getGreen() / 255F, color.getBlue() / 255F, 1, 0);
       }
+   }
+
+   void lavaBurst(Location center) {
+      // A single packet samples this cloud locally. Native lava supplies lift, smoke and gravity.
+      if (lava) emit(center, Effect.LAVA_POP, horizontalSpread, verticalSpread, horizontalSpread, 0, lavaCount);
    }
 
    // Spigot's directional particle API is available on both 1.8 and 1.12.

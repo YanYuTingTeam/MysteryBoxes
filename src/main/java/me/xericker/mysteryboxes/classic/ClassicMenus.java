@@ -76,12 +76,13 @@ public final class ClassicMenus implements Listener {
 
    private static void show(Player player, Screen screen) {
       PlayerData data = PlayerDataManager.getPlayerData(player);
+      data.setClickedVault(screen.vault);
       Inventory inv = screen.inventory;
       if (screen.page == Page.CONFIRM) {
-         String available = ClassicSettings.text("available").replace("{AVAILABLE}", String.valueOf(data.getBoxes(screen.selected)));
+         String available = ClassicSettings.text("available").replace("{AVAILABLE}", String.valueOf(data.getAvailableBoxes(screen.selected)));
          String name = screen.selected.getBoxSettings().boxName;
-         inv.setItem(11, item(Material.ENDER_CHEST, 1, ClassicSettings.text("one"), "", ClassicSettings.text("open-one").replace("{BOX}", name), "", available, "", ClassicSettings.text("irreversible"), ClassicSettings.text("click-open")));
-         inv.setItem(15, item(Material.ENDER_CHEST, 5, ClassicSettings.text("multiple"), "", ClassicSettings.text("open-multiple").replace("{BOX}", name), "", available, "", ClassicSettings.text("irreversible"), ClassicSettings.text("click-open")));
+         inv.setItem(11, item(Material.ENDER_CHEST, 1, ClassicSettings.text("one"), "", ClassicSettings.text("open-one").replace("{BOX}", name), "", available, "", ClassicSettings.text("click-open")));
+         inv.setItem(15, item(Material.ENDER_CHEST, 5, ClassicSettings.text("multiple"), "", ClassicSettings.text("open-multiple").replace("{BOX}", name), "", available, "", ClassicSettings.text("click-open")));
          inv.setItem(13, item(Material.BARRIER, 1, ClassicSettings.text("back"), ClassicSettings.text("go-back")));
       } else if (screen.page == Page.MANAGER) {
          managerButton(inv, 12, (short)5, "§aAdd Mode");
@@ -105,7 +106,7 @@ public final class ClassicMenus implements Listener {
          int slot = ClassicSettings.slot("start-slot", 0, 54);
          for (Box box : boxes) {
             if (box.getBoxStatus() != Box.BoxStatus.ENABLED) continue;
-            int owned = data.getBoxes(box);
+            int owned = data.getAvailableBoxes(box);
             if (!craft && owned <= 0 && !unlimited()) continue;
             int copies = !craft && !ClassicSettings.grouped() ? Math.max(1, Math.min(54, owned)) : 1;
             for (int i = 0; i < copies; i++) {
@@ -121,19 +122,20 @@ public final class ClassicMenus implements Listener {
                      (result == OpenTryResults.OpenTryResult.NO_PERMISSION ? "§cNo permission!" : "§cNot available!");
                }
                String balance = craft ? dust(data) : ClassicSettings.text("available").replace("{AVAILABLE}", String.valueOf(owned));
-               String detail = craft ? ClassicSettings.text("craft-price").replace("{COST}", String.valueOf(box.getCraftingSettings().requiredDust)) :
-                     "§7Rarity: §e" + stars(ClassicSettings.animation(box)) + "§8" + stars(4 - ClassicSettings.animation(box));
-               inv.setItem(slot, item(box.getIconSettings().iconType, 1, box.getBoxSettings().boxName, "",
+               List<String> lore = new ArrayList<>(Arrays.asList("",
                      ClassicSettings.text("description-1"), ClassicSettings.text("description-2"), ClassicSettings.text("description-3"),
-                     ClassicSettings.text("description-4"), "", detail, balance, "", hint));
-               ItemStack icon = inv.getItem(slot);
+                     ClassicSettings.text("description-4"), ""));
+               if (craft) lore.add(ClassicSettings.text("craft-price").replace("{COST}", String.valueOf(box.getCraftingSettings().requiredDust)));
+               lore.add(balance);
+               lore.add("");
+               lore.add(hint);
+               ItemStack icon = item(box.getIconSettings().iconType, 1, box.getBoxSettings().boxName, lore.toArray(new String[0]));
                icon.setDurability(box.getIconSettings().iconData);
                inv.setItem(slot, icon);
                screen.boxes.put(slot++, box);
             }
          }
       }
-      data.setClickedVault(screen.vault);
       player.openInventory(inv);
    }
 
@@ -150,7 +152,6 @@ public final class ClassicMenus implements Listener {
       }
    }
 
-   private static String stars(int count) { return "✬✬✬✬".substring(0, count); }
    private static String dust(PlayerData data) { return ClassicSettings.text("dust").replace("{DUST}", String.valueOf(data.getDust())); }
    private static ItemStack item(Material type, int amount, String name, String... lore) {
       ItemStack item = new ItemStack(type, amount);
@@ -195,7 +196,7 @@ public final class ClassicMenus implements Listener {
             case CONFIRM:
                if (slot == 13) vault(player, screen.vault);
                else if (slot == 11 || slot == 15) {
-                  int count = slot == 11 ? 1 : batchSize(data.getBoxes(screen.selected), unlimited());
+                  int count = slot == 11 ? 1 : batchSize(data.getAvailableBoxes(screen.selected), unlimited());
                   open(player, data, screen.selected, Math.max(1, count));
                }
                break;

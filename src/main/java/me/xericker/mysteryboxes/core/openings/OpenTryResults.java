@@ -1,9 +1,11 @@
 package me.xericker.mysteryboxes.core.openings;
 
 import me.xericker.mysteryboxes.config.instances.ConfigInstanceValues;
+import me.xericker.mysteryboxes.classic.ClassicOpening;
 import me.xericker.mysteryboxes.config.instances.LanguageInstanceValues;
 import me.xericker.mysteryboxes.core.PermissionUtils;
 import me.xericker.mysteryboxes.core.boxes.manager.Box;
+import me.xericker.mysteryboxes.core.vaults.Vault;
 import me.xericker.mysteryboxes.playerdata.playerdata.PlayerData;
 import me.xericker.mysteryboxes.playerdata.playerdata.PlayerDataManager;
 import org.bukkit.command.CommandSender;
@@ -12,23 +14,27 @@ import org.bukkit.entity.Player;
 public class OpenTryResults {
    public static OpenTryResults.OpenTryResult getTryResult(Player player, Box box, int boxesToOpen) {
       PlayerData playerData = PlayerDataManager.getPlayerData(player);
+      return getTryResult(player, box, boxesToOpen, playerData, playerData.getClickedVault());
+   }
+
+   private static OpenTryResult getTryResult(Player player, Box box, int boxesToOpen, PlayerData playerData, Vault vault) {
       boolean unlockBoxes = Boolean.parseBoolean(ConfigInstanceValues.get(ConfigInstanceValues.ConfigValue.UNLOCK_BOXES));
       if (!box.getOpeningSettings().canBeOpen || box.getBoxStatus() != Box.BoxStatus.ENABLED) {
          return OpenTryResults.OpenTryResult.UNAVAILABLE;
       } else if (!PermissionUtils.hasOpenPermission(player, box)) {
          return OpenTryResults.OpenTryResult.NO_PERMISSION;
-      } else if (playerData.isBusyOpening()) {
+      } else if (vault == null && ClassicOpening.isVirtualVaultBusy(player)) {
          return OpenTryResults.OpenTryResult.DURING_OPENING;
       } else if (playerData.isBusyCrafting()) {
          return OpenTryResults.OpenTryResult.DURING_CRAFTING;
-      } else if (!unlockBoxes && playerData.getBoxes(box) == 0) {
+      } else if (vault != null && (vault.isDuringOpening() || vault.isDuringCrafting())) {
+         return OpenTryResult.VAULT_BUSY;
+      } else if (!unlockBoxes && playerData.getAvailableBoxes(box) == 0) {
          return OpenTryResults.OpenTryResult.NO_BOXES;
-      } else if (!unlockBoxes && playerData.getBoxes(box) < boxesToOpen) {
+      } else if (!unlockBoxes && playerData.getAvailableBoxes(box) < boxesToOpen) {
          return OpenTryResults.OpenTryResult.NOT_ENOUGH_BOXES;
       } else {
-         return playerData.getClickedVault() == null || !playerData.getClickedVault().isDuringOpening() && !playerData.getClickedVault().isDuringCrafting()
-            ? OpenTryResults.OpenTryResult.CLICK_TO_OPEN
-            : OpenTryResults.OpenTryResult.VAULT_BUSY;
+         return OpenTryResult.CLICK_TO_OPEN;
       }
    }
 
@@ -61,7 +67,11 @@ public class OpenTryResults {
    }
 
    public static boolean sendTryResult(CommandSender commandSender, Player player, Box box, int boxesToOpen) {
-      OpenTryResults.OpenTryResult openTryResult = getTryResult(player, box, boxesToOpen);
+      return sendTryResult(commandSender, player, box, boxesToOpen, PlayerDataManager.getPlayerData(player).getClickedVault());
+   }
+
+   public static boolean sendTryResult(CommandSender commandSender, Player player, Box box, int boxesToOpen, Vault vault) {
+      OpenTryResult openTryResult = getTryResult(player, box, boxesToOpen, PlayerDataManager.getPlayerData(player), vault);
       if (openTryResult == OpenTryResults.OpenTryResult.UNAVAILABLE) {
          commandSender.sendMessage(LanguageInstanceValues.get(LanguageInstanceValues.LanguageValue.BOX_RELATED_PLAYER_CANNOT_CRAFT));
          return true;

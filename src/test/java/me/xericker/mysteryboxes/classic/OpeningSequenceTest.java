@@ -28,11 +28,38 @@ public class OpeningSequenceTest {
       assertEquals(Material.ENDER_CHEST, sequence.orbitMaterial);
       assertEquals(0.5, sequence.orbitHeight, 1e-8);
       assertEquals(1.35, sequence.orbitRadius, 1e-8);
-      assertEquals(4, OpeningSequence.ORBITERS);
-      for (int i = 0; i < OpeningSequence.ORBITERS; i++) {
-         assertEquals(i * Math.PI / 2, sequence.orbitAngle(0, i), 1e-8);
-         assertEquals(sequence.orbitAngle(0, i) + Math.PI / 2, sequence.orbitAngle(20, i), 1e-8);
+      assertEquals(4, sequence.orbitCount);
+      assertTrue(sequence.smallOrbiters);
+   }
+
+   @Test public void orbitSpacingIncludesTheClosingGapAtEveryConfiguredCount() {
+      YamlConfiguration config = new YamlConfiguration();
+      config.set("orbit.period-ticks", 73);
+      for (int count : new int[]{1, 3, 4, 5, 8}) {
+         config.set("orbit.count", count);
+         OpeningSequence sequence = new OpeningSequence(config);
+         assertEquals(count, sequence.orbitCount);
+         for (int tick : new int[]{0, 17, 72}) {
+            double firstAngle = sequence.orbitAngle(tick, 0);
+            for (int i = 0; i < count; i++) {
+               double angle = sequence.orbitAngle(tick, i);
+               double next = i + 1 < count ? sequence.orbitAngle(tick, i + 1) : firstAngle + 2 * Math.PI;
+               assertEquals(2 * Math.PI / count, next - angle, 1e-8);
+               assertEquals(2 * Math.PI, sequence.orbitAngle(tick + 73, i) - angle, 1e-8);
+            }
+         }
       }
+   }
+
+   @Test public void orbitCountIsBoundedAndFullSizeCanBeSelected() {
+      YamlConfiguration config = new YamlConfiguration();
+      config.set("orbit.count", 0);
+      config.set("orbit.small", false);
+      OpeningSequence sequence = new OpeningSequence(config);
+      assertEquals(1, sequence.orbitCount);
+      assertFalse(sequence.smallOrbiters);
+      config.set("orbit.count", 17);
+      assertEquals(16, new OpeningSequence(config).orbitCount);
    }
 
    @Test public void risingScoreRetainsItsFastIntroAndFinalAscendingNote() {

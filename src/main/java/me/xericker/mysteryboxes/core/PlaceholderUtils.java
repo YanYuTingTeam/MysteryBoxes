@@ -110,7 +110,7 @@ public class PlaceholderUtils {
          string = string.replace("{BOXES_AVAILABLE}", "" + playerData.getBoxesAvailable());
          if (box != null) {
             string = string.replace("{BOX_NAME}", box.getBoxSettings().boxName);
-            string = string.replace("{BOX_AVAILABLE}", "" + playerData.getBoxes(box));
+            string = string.replace("{BOX_AVAILABLE}", "" + playerData.getAvailableBoxes(box));
          }
 
          if (boxLoot != null) {
@@ -129,7 +129,7 @@ public class PlaceholderUtils {
          }
 
          for (Box box2 : BoxManager.getBoxList()) {
-            string = string.replace("{BOX_AVAILABLE_" + box2.getBoxId().toUpperCase() + "}", "" + playerData.getBoxes(box2));
+            string = string.replace("{BOX_AVAILABLE_" + box2.getBoxId().toUpperCase() + "}", "" + playerData.getAvailableBoxes(box2));
          }
 
          for (PlayerData.Statistic statistic : PlayerData.Statistic.values()) {

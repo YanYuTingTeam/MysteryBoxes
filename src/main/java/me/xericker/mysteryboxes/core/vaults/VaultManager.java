@@ -70,11 +70,6 @@ public class VaultManager {
       } else {
          PlayerData playerData = PlayerDataManager.getPlayerData(player);
          Vault vault = getVault(location);
-         if (playerData.isBusyOpening()) {
-            player.sendMessage(me.xericker.mysteryboxes.config.instances.LanguageInstanceValues.get(
-                  me.xericker.mysteryboxes.config.instances.LanguageInstanceValues.LanguageValue.BOX_RELATED_PLAYER_DURING_OPENING));
-            return true;
-         }
          if (vault.isDuringOpening()) {
             player.sendMessage(me.xericker.mysteryboxes.config.instances.LanguageInstanceValues.get(
                   me.xericker.mysteryboxes.config.instances.LanguageInstanceValues.LanguageValue.VAULT_RELATED_VAULT_BUSY));

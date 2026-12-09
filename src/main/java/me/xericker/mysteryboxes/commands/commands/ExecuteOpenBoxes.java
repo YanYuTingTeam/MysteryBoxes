@@ -39,7 +39,7 @@ public class ExecuteOpenBoxes {
             if (box == null) {
                commandSender.sendMessage(LanguageInstanceValues.get(LanguageInstanceValues.LanguageValue.BOX_RELATED_INVALID_BOX_ID));
                return false;
-            } else if (OpenTryResults.sendTryResult(commandSender, player, box, boxesToOpen)) {
+            } else if (OpenTryResults.sendTryResult(commandSender, player, box, boxesToOpen, null)) {
                return false;
             } else {
                PlayerData playerData = PlayerDataManager.getPlayerData(player);

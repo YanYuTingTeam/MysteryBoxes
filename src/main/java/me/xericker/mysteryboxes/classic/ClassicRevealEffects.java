@@ -22,9 +22,7 @@ final class ClassicRevealEffects {
    private final List<FireworkObject> fireworks = new ArrayList<>();
    private Location center;
    private LootRevealItemConfetti confetti;
-   private int fireworkPoints;
-   private double fireworkRadius;
-   private int fadeTicks;
+   private SilentFirework fireworkDisplay;
    private long age;
 
    void play(Location location, Box box, BoxLoot loot, Player player) {
@@ -39,9 +37,7 @@ final class ClassicRevealEffects {
       }
       if (loot.getFireworkSettings().enabled) {
          fireworks.addAll(loot.getFireworkSettings().fireworks);
-         fireworkPoints = ClassicSettings.revealFireworkPoints();
-         fireworkRadius = ClassicSettings.revealFireworkRadius();
-         fadeTicks = ClassicSettings.revealFireworkFadeTicks();
+         fireworkDisplay = ClassicSettings.revealFirework();
       }
       if (box.getLootRevealLightning().isBoxLightningEnabled()) {
          center.getWorld().spigot().strikeLightningEffect(center, true);
@@ -72,11 +68,9 @@ final class ClassicRevealEffects {
 
    void tick() {
       if (!hasPendingEffects()) return;
-      if (!fireworks.isEmpty() && (age == 0 || age == fadeTicks)) {
-         for (FireworkObject firework : fireworks) {
-            SilentFirework.display(center, firework, age > 0, fireworkPoints, fireworkRadius);
-         }
-         if (age >= fadeTicks) fireworks.clear();
+      if (!fireworks.isEmpty()) {
+         fireworkDisplay.display(center, fireworks, (int)age);
+         if (age >= fireworkDisplay.fadeTicks) fireworks.clear();
       }
       if (confetti != null) {
          // The v380 settings use six three-tick steps per configured second.

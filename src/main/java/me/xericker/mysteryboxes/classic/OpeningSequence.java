@@ -9,7 +9,6 @@ import org.bukkit.configuration.ConfigurationSection;
 
 /** An immutable score shared by openings. Each opening advances its own tick counter. */
 final class OpeningSequence {
-   static final int ORBITERS = 4;
    private static final float[] RISING_PHRASE = {0.70F, 0.60F, 0.80F, 0.70F};
    private static final float[] REVEAL_PHRASE = {1.0F, 0.7F, 0.5F};
    private static final Sound BASS = sound("BLOCK_NOTE_BASS", "NOTE_BASS");
@@ -21,6 +20,8 @@ final class OpeningSequence {
    final int resultTicks;
    final double labelOffset;
    final double lineSpacing;
+   final int orbitCount;
+   final boolean smallOrbiters;
    final double orbitRadius;
    final double orbitHeight;
    final Material orbitMaterial;
@@ -46,6 +47,8 @@ final class OpeningSequence {
       resultTicks = integer(config, "timing.result-ticks", 35, 1, 1200);
       labelOffset = decimal(config, "hologram.label-offset", -0.18, -4, 4);
       lineSpacing = decimal(config, "hologram.line-spacing", 0.26, 0.1, 2);
+      orbitCount = integer(config, "orbit.count", 4, 1, 16);
+      smallOrbiters = config.getBoolean("orbit.small", true);
       orbitRadius = decimal(config, "orbit.radius", 1.35, 0.05, 8);
       orbitHeight = decimal(config, "orbit.height", 0.5, 0, 8);
       orbitPeriod = integer(config, "orbit.period-ticks", 80, 1, 1200);
@@ -67,7 +70,7 @@ final class OpeningSequence {
       // Keep all three attacks in the pause even after a shorter hover is configured.
       bassStart = burstTick + integer(config, "reveal-bass.delay-ticks", 20, 0, hover - 1 - 2 * bassInterval);
       bassPitches = pitches(config.getList("reveal-bass.pitches"));
-      particles = new ClassicParticles(config);
+      particles = new ClassicParticles(config, orbitCount);
    }
 
    private static Sound sound(String... names) {
@@ -133,14 +136,18 @@ final class OpeningSequence {
    }
 
    double orbitAngle(int tick, int index) {
-      return 2 * Math.PI * (tick / (double) orbitPeriod + index / (double) ORBITERS);
+      return 2 * Math.PI * (tick / (double) orbitPeriod + index / (double) orbitCount);
    }
 
    void risingParticles(Location origin, int tick) {
-      particles.rise(origin, tick, startHeight, giftHeight(tick), orbitHeight);
+      particles.rise(origin, tick, giftHeight(tick), orbitHeight);
    }
 
-   void burstParticles(Location origin, int tick) {
-      particles.burst(origin, tick - burstTick, orbitHeight, giftHeight(burstTick));
+   void linkParticles(int tick, Location gift, Location satellite) {
+      particles.link(tick, gift, satellite);
+   }
+
+   void lavaBurst(Location center) {
+      particles.lavaBurst(center);
    }
 }
