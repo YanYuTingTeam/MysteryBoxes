@@ -1,5 +1,6 @@
 package me.xericker.mysteryboxes.core.boxes.manager;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,6 +9,7 @@ import me.xericker.mysteryboxes.core.boxes.manager.data.BoxLoot;
 import me.xericker.mysteryboxes.core.boxes.manager.data.lootreveals.LootRevealItemConfetti;
 import me.xericker.mysteryboxes.core.boxes.manager.data.lootreveals.LootRevealLightning;
 import me.xericker.mysteryboxes.core.boxes.manager.data.lootreveals.LootRevealTextHologram;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -156,6 +158,21 @@ public class Box {
       }
    }
 
+   // Do not render retired placeholders from pre-upgrade files. Never rewrite custom YAML.
+   private static final String OLD_STATUS_TOKEN = "{TRY_RESULT}";
+
+   private static List<String> withoutStatusLines(List<String> lines) {
+      List<String> visible = new ArrayList<>(lines.size());
+      for (String line : lines) {
+         if (line.contains(OLD_STATUS_TOKEN)) {
+            line = line.replace(OLD_STATUS_TOKEN, "");
+            if (ChatColor.stripColor(line).trim().isEmpty()) continue;
+         }
+         visible.add(line);
+      }
+      return visible;
+   }
+
    public class BoxSettings {
       public boolean enabled;
       public String boxName;
@@ -166,7 +183,7 @@ public class Box {
             String path = "box-settings.";
             this.enabled = Box.this.configFile.getBoolean(path + "box-enabled");
             this.boxName = ConfigUtils.getInstanceValue(Box.this.configFile, path + "box-name");
-            this.boxDescription = ConfigUtils.getInstanceValueList(Box.this.configFile, path + "box-description");
+            this.boxDescription = withoutStatusLines(ConfigUtils.getInstanceValueList(Box.this.configFile, path + "box-description"));
             if (this.boxName.isEmpty()) {
                Box.this.boxStatus = Box.BoxStatus.INVALID_BOX_SETTINGS;
             }
@@ -224,65 +241,23 @@ public class Box {
       public boolean iconGlow;
       public boolean customHead;
       public String customHeadValue;
-      public String openTryResultClickToOpen;
-      public String openTryResultUnavailable;
-      public String openTryResultNoPermission;
-      public String openTryResultNotEnoughBoxes;
-      public String openTryResultNoBoxes;
-      public String openTryResultDuringOpening;
-      public String openTryResultDuringCrafting;
-      public String openTryResultVaultBusy;
-      public String craftTryResultClickToCraft;
-      public String craftTryResultUnavailable;
-      public String craftTryResultNoPermission;
-      public String craftTryResultNotEnoughDust;
-      public String craftTryResultDuringOpening;
-      public String craftTryResultDuringCrafting;
-      public String craftTryResultVaultBusy;
 
       IconSettings() {
          try {
             String path = "icon-settings.";
             this.iconName = ConfigUtils.getInstanceValue(Box.this.configFile, path + "icon-name");
-            this.iconLore = ConfigUtils.getInstanceValueList(Box.this.configFile, path + "icon-lore");
+            if (this.iconName.contains(OLD_STATUS_TOKEN)) {
+               this.iconName = this.iconName.replace(OLD_STATUS_TOKEN, "");
+               if (ChatColor.stripColor(this.iconName).trim().isEmpty()) this.iconName = boxSettings.boxName;
+            }
+            this.iconLore = withoutStatusLines(ConfigUtils.getInstanceValueList(Box.this.configFile, path + "icon-lore"));
             this.iconType = Material.matchMaterial(ConfigUtils.getInstanceValue(Box.this.configFile, path + "icon-type"));
             this.iconAmount = Box.this.configFile.getInt(path + "icon-amount");
             this.iconData = (byte)Box.this.configFile.getInt(path + "icon-data");
             this.iconGlow = Box.this.configFile.getBoolean(path + "icon-glow");
             this.customHead = Box.this.configFile.getBoolean(path + "custom-head");
             this.customHeadValue = Box.this.configFile.getString(path + "custom-head-value");
-            this.openTryResultClickToOpen = ConfigUtils.getInstanceValue(Box.this.configFile, path + "open-try-results.click-to-open");
-            this.openTryResultUnavailable = ConfigUtils.getInstanceValue(Box.this.configFile, path + "open-try-results.unavailable");
-            this.openTryResultNoPermission = ConfigUtils.getInstanceValue(Box.this.configFile, path + "open-try-results.no-permission");
-            this.openTryResultNoBoxes = ConfigUtils.getInstanceValue(Box.this.configFile, path + "open-try-results.no-boxes");
-            this.openTryResultNotEnoughBoxes = ConfigUtils.getInstanceValue(Box.this.configFile, path + "open-try-results.not-enough-boxes");
-            this.openTryResultDuringOpening = ConfigUtils.getInstanceValue(Box.this.configFile, path + "open-try-results.during-opening");
-            this.openTryResultDuringCrafting = ConfigUtils.getInstanceValue(Box.this.configFile, path + "open-try-results.during-crafting");
-            this.openTryResultVaultBusy = ConfigUtils.getInstanceValue(Box.this.configFile, path + "open-try-results.vault-busy");
-            this.craftTryResultClickToCraft = ConfigUtils.getInstanceValue(Box.this.configFile, path + "craft-try-results.click-to-craft");
-            this.craftTryResultUnavailable = ConfigUtils.getInstanceValue(Box.this.configFile, path + "craft-try-results.unavailable");
-            this.craftTryResultNoPermission = ConfigUtils.getInstanceValue(Box.this.configFile, path + "craft-try-results.no-permission");
-            this.craftTryResultNotEnoughDust = ConfigUtils.getInstanceValue(Box.this.configFile, path + "craft-try-results.not-enough-dust");
-            this.craftTryResultDuringOpening = ConfigUtils.getInstanceValue(Box.this.configFile, path + "craft-try-results.during-opening");
-            this.craftTryResultDuringCrafting = ConfigUtils.getInstanceValue(Box.this.configFile, path + "craft-try-results.during-crafting");
-            this.craftTryResultVaultBusy = ConfigUtils.getInstanceValue(Box.this.configFile, path + "craft-try-results.vault-busy");
-            if (this.iconName.isEmpty()
-               || this.iconLore.isEmpty()
-               || this.openTryResultClickToOpen.isEmpty()
-               || this.openTryResultUnavailable.isEmpty()
-               || this.openTryResultNoPermission.isEmpty()
-               || this.openTryResultNoBoxes.isEmpty()
-               || this.openTryResultNotEnoughBoxes.isEmpty()
-               || this.openTryResultDuringOpening.isEmpty()
-               || this.openTryResultDuringCrafting.isEmpty()
-               || this.openTryResultVaultBusy.isEmpty()
-               || this.craftTryResultClickToCraft.isEmpty()
-               || this.craftTryResultUnavailable.isEmpty()
-               || this.craftTryResultNoPermission.isEmpty()
-               || this.craftTryResultNotEnoughDust.isEmpty()
-               || this.craftTryResultDuringOpening.isEmpty()
-               || this.craftTryResultDuringCrafting.isEmpty()
-               || this.craftTryResultVaultBusy.isEmpty()) {
+            if (this.iconName.isEmpty()) {
                Box.this.boxStatus = Box.BoxStatus.INVALID_ICON_SETTINGS;
             }
          } catch (Exception var3) {

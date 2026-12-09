@@ -1,8 +1,10 @@
 package me.xericker.mysteryboxes.classic;
 
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.UUID;
 import java.util.logging.Logger;
 import me.xericker.mysteryboxes.core.boxes.manager.Box;
@@ -39,6 +41,35 @@ public class ClassicRegressionTest {
       assertNotEquals(receipt, ClassicRewards.firstReceipt(player, "other", "loot"));
       assertNotEquals(receipt, ClassicRewards.firstReceipt(player, "box", "other"));
       assertNotEquals(receipt, ClassicRewards.firstReceipt(UUID.randomUUID(), "box", "loot"));
+   }
+
+   private static YamlConfiguration resource(String name) throws Exception {
+      try (InputStreamReader reader = new InputStreamReader(ClassicRegressionTest.class.getResourceAsStream("/" + name), StandardCharsets.UTF_8)) {
+         return YamlConfiguration.loadConfiguration(reader);
+      }
+   }
+
+   @Test public void defaultsHaveNoStatusHintsInBoxesOrClassicMenu() throws Exception {
+      for (String name : Arrays.asList("common-box", "rare-box", "epic-box", "crafted-box")) {
+         YamlConfiguration config = resource(name + ".yml");
+         assertFalse(config.contains("icon-settings.open-try-results"));
+         assertFalse(config.contains("icon-settings.craft-try-results"));
+         assertFalse(config.saveToString().contains("{TRY_RESULT}"));
+      }
+      assertFalse(resource("menu-craft-boxes.yml").saveToString().contains("{TRY_RESULT}"));
+      YamlConfiguration classic = resource("classic-341.yml");
+      for (String key : Arrays.asList("text.status", "text.click-open", "text.click-craft")) assertFalse(classic.contains(key));
+   }
+
+   @Test public void oldIconTokensDisappearWithoutRemovingAdjacentTextOrIntentionalBlankLines() throws Exception {
+      YamlConfiguration config = resource("common-box.yml");
+      config.set("icon-settings.icon-name", "&bBox{TRY_RESULT}");
+      config.set("icon-settings.icon-lore", Arrays.asList("&7{TRY_RESULT}", "", "keep{TRY_RESULT}", "{BOX_DESCRIPTION}"));
+      config.set("box-settings.box-description", Arrays.asList("{TRY_RESULT}", "description"));
+      Box box = new Box("test", config);
+      assertEquals("§bBox", box.getIconSettings().iconName);
+      assertEquals(Arrays.asList("", "keep", "{BOX_DESCRIPTION}"), box.getIconSettings().iconLore);
+      assertEquals(Arrays.asList("description"), box.getBoxSettings().boxDescription);
    }
 
    @Test public void customRewardFileSurvivesMigrationExactly() throws Exception {

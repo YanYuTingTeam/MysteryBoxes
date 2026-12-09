@@ -12,7 +12,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 public class OpenTryResults {
-   public static OpenTryResults.OpenTryResult getTryResult(Player player, Box box, int boxesToOpen) {
+   private static OpenTryResults.OpenTryResult getTryResult(Player player, Box box, int boxesToOpen) {
       PlayerData playerData = PlayerDataManager.getPlayerData(player);
       return getTryResult(player, box, boxesToOpen, playerData, playerData.getClickedVault());
    }
@@ -98,28 +98,7 @@ public class OpenTryResults {
       }
    }
 
-   public static String translateTryResult(Box box, OpenTryResults.OpenTryResult openTryResult, String string) {
-      String placeholder = "{TRY_RESULT}";
-      if (openTryResult == OpenTryResults.OpenTryResult.UNAVAILABLE) {
-         return string.replace(placeholder, box.getIconSettings().openTryResultUnavailable);
-      } else if (openTryResult == OpenTryResults.OpenTryResult.NO_PERMISSION) {
-         return string.replace(placeholder, box.getIconSettings().openTryResultNoPermission);
-      } else if (openTryResult == OpenTryResults.OpenTryResult.NO_BOXES) {
-         return string.replace(placeholder, box.getIconSettings().openTryResultNoBoxes);
-      } else if (openTryResult == OpenTryResults.OpenTryResult.NOT_ENOUGH_BOXES) {
-         return string.replace(placeholder, box.getIconSettings().openTryResultNotEnoughBoxes);
-      } else if (openTryResult == OpenTryResults.OpenTryResult.DURING_OPENING) {
-         return string.replace(placeholder, box.getIconSettings().openTryResultDuringOpening);
-      } else if (openTryResult == OpenTryResults.OpenTryResult.DURING_CRAFTING) {
-         return string.replace(placeholder, box.getIconSettings().openTryResultDuringCrafting);
-      } else {
-         return openTryResult == OpenTryResults.OpenTryResult.VAULT_BUSY
-            ? string.replace(placeholder, box.getIconSettings().openTryResultVaultBusy)
-            : string.replace(placeholder, box.getIconSettings().openTryResultClickToOpen);
-      }
-   }
-
-   public static enum OpenTryResult {
+   private enum OpenTryResult {
       CLICK_TO_OPEN,
       VAULT_BUSY,
       DURING_OPENING,
@@ -127,6 +106,6 @@ public class OpenTryResults {
       NOT_ENOUGH_BOXES,
       NO_BOXES,
       NO_PERMISSION,
-      UNAVAILABLE;
+      UNAVAILABLE
    }
 }

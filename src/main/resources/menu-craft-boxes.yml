@@ -8,8 +8,6 @@ icon-settings:
             icon-lore:
             - "&7Cost: &d{DUST_COST} Mystery Dust"
             - "{BOX_DESCRIPTION}"
-            - ""
-            - "{TRY_RESULT}"
     icon-go-back:
         enabled: true
         animated: true

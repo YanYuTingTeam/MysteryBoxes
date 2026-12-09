@@ -12,7 +12,6 @@ import me.xericker.mysteryboxes.core.boxes.manager.Box;
 import me.xericker.mysteryboxes.core.boxes.manager.BoxManager;
 import me.xericker.mysteryboxes.core.boxes.utils.BoxIconUtils;
 import me.xericker.mysteryboxes.core.craftings.CraftEventCore;
-import me.xericker.mysteryboxes.core.craftings.CraftTryResults;
 import me.xericker.mysteryboxes.core.openings.OpenEventCore;
 import me.xericker.mysteryboxes.core.openings.OpenTryResults;
 import me.xericker.mysteryboxes.core.vaults.Vault;
@@ -85,8 +84,8 @@ public final class ClassicMenus implements Listener {
       if (screen.page == Page.CONFIRM) {
          String available = ClassicSettings.text("available").replace("{AVAILABLE}", String.valueOf(data.getAvailableBoxes(screen.selected)));
          String name = screen.selected.getBoxSettings().boxName;
-         inv.setItem(11, item(Material.ENDER_CHEST, 1, ClassicSettings.text("one"), "", ClassicSettings.text("open-one").replace("{BOX}", name), "", available, "", ClassicSettings.text("irreversible"), ClassicSettings.text("click-open")));
-         inv.setItem(15, item(Material.ENDER_CHEST, 5, ClassicSettings.text("multiple"), "", ClassicSettings.text("open-multiple").replace("{BOX}", name), "", available, "", ClassicSettings.text("irreversible"), ClassicSettings.text("click-open")));
+         inv.setItem(11, item(Material.ENDER_CHEST, 1, ClassicSettings.text("one"), "", ClassicSettings.text("open-one").replace("{BOX}", name), "", available, "", ClassicSettings.text("irreversible")));
+         inv.setItem(15, item(Material.ENDER_CHEST, 5, ClassicSettings.text("multiple"), "", ClassicSettings.text("open-multiple").replace("{BOX}", name), "", available, "", ClassicSettings.text("irreversible")));
          inv.setItem(13, item(Material.BARRIER, 1, ClassicSettings.text("back"), ClassicSettings.text("go-back")));
       } else if (screen.page == Page.MANAGER) {
          managerButton(inv, 12, (short)5, "§aAdd Mode");
@@ -116,7 +115,7 @@ public final class ClassicMenus implements Listener {
             for (int i = 0; i < copies; i++) {
                while (slot < inv.getSize() && inv.getItem(slot) != null && inv.getItem(slot).getType() != Material.AIR) slot++;
                if (slot >= inv.getSize()) break;
-               inv.setItem(slot, craft ? craftIcon(player, box) : vaultIcon(player, box, owned));
+               inv.setItem(slot, craft ? craftIcon(box) : vaultIcon(box, owned));
                screen.boxes.put(slot++, box);
             }
          }
@@ -124,13 +123,10 @@ public final class ClassicMenus implements Listener {
       player.openInventory(inv);
    }
 
-   private static ItemStack craftIcon(Player player, Box box) {
+   private static ItemStack craftIcon(Box box) {
       String name = box.getBoxSettings().boxName;
       String plainName = ChatColor.stripColor(name);
-      CraftTryResults.CraftTryResult result = CraftTryResults.getCraftFeedback(player, box);
-      String hint = result == CraftTryResults.CraftTryResult.CLICK_TO_CRAFT ? ClassicSettings.text("click-craft")
-            : CraftTryResults.translateTryResult(box, result, "{TRY_RESULT}");
-      ItemStack icon = BoxIconUtils.getCraftBoxIcon(player, box, false, result);
+      ItemStack icon = BoxIconUtils.baseIcon(box);
       icon.setAmount(1);
       ItemMeta meta = icon.getItemMeta();
       meta.setDisplayName(ClassicSettings.text("craft-item-name").replace("{BOX}", name));
@@ -139,19 +135,15 @@ public final class ClassicMenus implements Listener {
       meta.setLore(Arrays.asList("", ClassicSettings.text("craft-description-1").replace("{BOX}", plainName),
             ClassicSettings.text("craft-description-2").replace("{BOX}", plainName), "",
             ClassicSettings.text("craft-price").replace("{COST}", String.valueOf(box.getCraftingSettings().requiredDust)),
-            "", ClassicSettings.text("irreversible"), hint));
+            "", ClassicSettings.text("irreversible")));
       icon.setItemMeta(meta);
       return icon;
    }
 
-   private static ItemStack vaultIcon(Player player, Box box, int owned) {
-      OpenTryResults.OpenTryResult result = OpenTryResults.getTryResult(player, box, 1);
-      String hint = result == OpenTryResults.OpenTryResult.CLICK_TO_OPEN ? ClassicSettings.text("click-open") :
-            (result == OpenTryResults.OpenTryResult.NO_PERMISSION ? "§cNo permission!" : "§cNot available!");
+   private static ItemStack vaultIcon(Box box, int owned) {
       ItemStack icon = item(box.getIconSettings().iconType, 1, box.getIconSettings().iconName, "",
             ClassicSettings.text("description-1"), ClassicSettings.text("description-2"), ClassicSettings.text("description-3"),
-            ClassicSettings.text("description-4"), "", ClassicSettings.text("available").replace("{AVAILABLE}", String.valueOf(owned)),
-            "", hint);
+            ClassicSettings.text("description-4"), "", ClassicSettings.text("available").replace("{AVAILABLE}", String.valueOf(owned)));
       icon.setDurability(box.getIconSettings().iconData);
       if (box.getIconSettings().iconGlow) {
          ItemMeta meta = icon.getItemMeta();

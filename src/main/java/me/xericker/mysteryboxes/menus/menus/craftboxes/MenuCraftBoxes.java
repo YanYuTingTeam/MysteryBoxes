@@ -6,7 +6,6 @@ import me.xericker.mysteryboxes.config.managers.MenuInstanceManager;
 import me.xericker.mysteryboxes.core.boxes.manager.Box;
 import me.xericker.mysteryboxes.core.boxes.manager.BoxManager;
 import me.xericker.mysteryboxes.core.boxes.utils.BoxIconUtils;
-import me.xericker.mysteryboxes.core.craftings.CraftTryResults;
 import me.xericker.mysteryboxes.menus.MenuData;
 import me.xericker.mysteryboxes.menus.MenuDataManager;
 import me.xericker.mysteryboxes.menus.MenuManager;
@@ -70,8 +69,7 @@ public class MenuCraftBoxes implements Listener {
 
             for (Box box : BoxManager.getBoxList()) {
                if (box.getCraftingSettings().canBeCraft || !hideUncraftableBoxes) {
-                  CraftTryResults.CraftTryResult craftTryResult = CraftTryResults.getCraftFeedback(player, box);
-                  ItemStack boxIcon = BoxIconUtils.getCraftBoxIcon(player, box, true, craftTryResult);
+                  ItemStack boxIcon = BoxIconUtils.menuIcon(player, box);
                   menuData.getMenuIcons().put(boxIconSlot, box);
                   inventory.setItem(boxIconSlot, boxIcon);
                   if (++boxIconSlot == inventory.getSize() - 9) {

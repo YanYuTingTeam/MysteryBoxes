@@ -7,30 +7,12 @@ icon-settings:
   icon-name: '&5Epic Mystery Box'
   icon-lore:
   - '{BOX_DESCRIPTION}'
-  - '{TRY_RESULT}'
   icon-type: ENDER_CHEST
   icon-amount: 1
   icon-data: 0
   icon-glow: false
   custom-head: false
   custom-head-value: ''
-  open-try-results:
-    click-to-open: '&e&l✔&eClick to Open'
-    unavailable: '&c&l✘&cUnavailable'
-    no-permission: '&c&l✘&cNo Permission'
-    no-boxes: '&c&l✘&cNo Boxes'
-    not-enough-boxes: '&c&l✘&cNot Enough Boxes'
-    during-opening: '&c&l✘&cDuring Opening'
-    during-crafting: '&c&l✘&cDuring Crafting'
-    vault-busy: '&c&l✘&cVault Busy'
-  craft-try-results:
-    click-to-craft: '&e&l✔&eClick to Craft'
-    unavailable: '&c&l✘&cUnavailable'
-    no-permission: '&c&l✘&cNo Permission'
-    not-enough-dust: '&c&l✘&cNot Enough Dust'
-    during-opening: '&c&l✘&cDuring Opening'
-    during-crafting: '&c&l✘&cDuring Crafting'
-    vault-busy: '&c&l✘&cVault Busy'
 opening-settings:
   can-be-open: true
   required-permission: mysteryboxes.open.epic-box

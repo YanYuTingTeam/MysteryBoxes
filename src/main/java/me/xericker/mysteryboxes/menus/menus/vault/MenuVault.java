@@ -10,7 +10,6 @@ import me.xericker.mysteryboxes.config.managers.MenuInstanceManager;
 import me.xericker.mysteryboxes.core.boxes.manager.Box;
 import me.xericker.mysteryboxes.core.boxes.manager.BoxManager;
 import me.xericker.mysteryboxes.core.boxes.utils.BoxIconUtils;
-import me.xericker.mysteryboxes.core.openings.OpenTryResults;
 import me.xericker.mysteryboxes.menus.MenuData;
 import me.xericker.mysteryboxes.menus.MenuDataManager;
 import me.xericker.mysteryboxes.menus.MenuManager;
@@ -111,8 +110,7 @@ public class MenuVault implements Listener {
 
                for (Box box : boxes) {
                   if (++currentIndex >= startIndex) {
-                     OpenTryResults.OpenTryResult openTryResult = OpenTryResults.getTryResult(player, box, playerData.getBoxesToOpen());
-                     ItemStack boxIcon = BoxIconUtils.getOpenBoxIcon(player, box, true, openTryResult);
+                     ItemStack boxIcon = BoxIconUtils.menuIcon(player, box);
                      menuData.getMenuIcons().put(boxIconSlot, box);
                      inventory.setItem(boxIconSlot, boxIcon);
                      if (++boxIconSlot == inventory.getSize() - 9) {

@@ -110,7 +110,7 @@ public class MenuCustomizeOpening implements Listener {
             int i = 9;
 
             for (int y = 1; i < 18; y++) {
-               ItemStack infoIcon = BoxIconUtils.getOpenBoxIcon(player, box, true, null);
+               ItemStack infoIcon = BoxIconUtils.descriptionIcon(player, box);
                if (boxesToOpen < y) {
                   boolean unlocked = y <= playerData.getOpenLimit();
                   infoIcon.setType(unlocked ? Material.INK_SACK : Material.BARRIER);

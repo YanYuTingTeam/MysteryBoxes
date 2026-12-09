@@ -9,7 +9,7 @@ import me.xericker.mysteryboxes.playerdata.playerdata.PlayerDataManager;
 import org.bukkit.entity.Player;
 
 public class CraftTryResults {
-   public static CraftTryResults.CraftTryResult getCraftFeedback(Player player, Box box) {
+   private static CraftTryResults.CraftTryResult getCraftFeedback(Player player, Box box) {
       PlayerData playerData = PlayerDataManager.getPlayerData(player);
       boolean unlockDust = Boolean.parseBoolean(ConfigInstanceValues.get(ConfigInstanceValues.ConfigValue.UNLOCK_DUST));
       if (!box.getCraftingSettings().canBeCraft || box.getBoxStatus() != Box.BoxStatus.ENABLED) {
@@ -54,32 +54,13 @@ public class CraftTryResults {
       }
    }
 
-   public static String translateTryResult(Box box, CraftTryResults.CraftTryResult craftTryResult, String string) {
-      String placeholder = "{TRY_RESULT}";
-      if (craftTryResult == CraftTryResults.CraftTryResult.UNAVAILABLE) {
-         return string.replace(placeholder, box.getIconSettings().craftTryResultUnavailable);
-      } else if (craftTryResult == CraftTryResults.CraftTryResult.NO_PERMISSION) {
-         return string.replace(placeholder, box.getIconSettings().craftTryResultNoPermission);
-      } else if (craftTryResult == CraftTryResults.CraftTryResult.NO_DUST) {
-         return string.replace(placeholder, box.getIconSettings().craftTryResultNotEnoughDust);
-      } else if (craftTryResult == CraftTryResults.CraftTryResult.DURING_OPENING) {
-         return string.replace(placeholder, box.getIconSettings().craftTryResultDuringOpening);
-      } else if (craftTryResult == CraftTryResults.CraftTryResult.DURING_CRAFTING) {
-         return string.replace(placeholder, box.getIconSettings().craftTryResultDuringCrafting);
-      } else {
-         return craftTryResult == CraftTryResults.CraftTryResult.VAULT_BUSY
-            ? string.replace(placeholder, box.getIconSettings().craftTryResultVaultBusy)
-            : string.replace(placeholder, box.getIconSettings().craftTryResultClickToCraft);
-      }
-   }
-
-   public static enum CraftTryResult {
+   private enum CraftTryResult {
       CLICK_TO_CRAFT,
       VAULT_BUSY,
       DURING_OPENING,
       DURING_CRAFTING,
       NO_DUST,
       NO_PERMISSION,
-      UNAVAILABLE;
+      UNAVAILABLE
    }
 }
