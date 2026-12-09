@@ -12,6 +12,52 @@ animations:
   rare-box: 2
   epic-box: 3
   crafted-box: 4
+animation:
+  # One 20-tick/second clock per opening, regardless of the number of prizes.
+  timing:
+    burst-tick: 120
+    hover-ticks: 40
+    result-ticks: 35 # Reward labels remain visible after settlement.
+  orbit:
+    material: ENDER_CHEST
+    radius: 1.35
+    height: 0.5 # Helmet centre, measured from the vault block's bottom.
+    period-ticks: 80
+  gift:
+    # Leave empty to use the box's own display item.
+    texture-url: 'https://textures.minecraft.net/texture/6cef9aa14e884773eac134a4ee8972063f466de678363cf7b1a21a85b7'
+    start-height: 0.5
+    rise-distance: 1.9 # Apex centre is 2.4 above the block bottom, about 1.5 above the lid.
+    spin-degrees-per-tick: 4.5
+  hologram:
+    label-offset: -0.18
+    line-spacing: 0.26
+  particles:
+    rise-interval-ticks: 2
+    helix:
+      enabled: true
+      radius: 0.35
+      points-per-strand: 5
+    runes-enabled: true
+    portal-enabled: true
+    flame:
+      enabled: true
+      duration-ticks: 10
+      points: 20
+  rising-notes-enabled: true
+  burst-sound-enabled: true
+  reveal-bass:
+    enabled: true
+    sound: BLOCK_NOTE_BASS # NOTE_BASS is the corresponding 1.8 name.
+    volume: 1.0
+    delay-ticks: 20 # From the flame burst to the first bass attack.
+    interval-ticks: 2
+    pitches: [1.0, 0.7, 0.5]
+  # Firework type, colors and enabling still come from each prize.
+  reveal-firework:
+    points: 24
+    radius: 0.8
+    fade-ticks: 5
 text:
   vault: "Mystery Vault"
   craft: "Craft Boxes"

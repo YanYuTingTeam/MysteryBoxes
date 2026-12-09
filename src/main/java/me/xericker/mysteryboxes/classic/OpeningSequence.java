@@ -1,44 +1,146 @@
 package me.xericker.mysteryboxes.classic;
 
+import java.util.List;
+import java.util.Locale;
+import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.configuration.ConfigurationSection;
 
-/** A score and a motion clock in server ticks. One clock per opening, including batch openings. */
+/** An immutable score shared by openings. Each opening advances its own tick counter. */
 final class OpeningSequence {
-   static final int RISE_TICKS = 60;
-   static final int BURST_TICK = 120;
-   static final int REWARD_TICK = 160;
    static final int ORBITERS = 4;
-   private static final float[] BASS_PHRASE = {0.70F, 0.60F, 0.80F, 0.70F};
+   private static final float[] RISING_PHRASE = {0.70F, 0.60F, 0.80F, 0.70F};
+   private static final float[] REVEAL_PHRASE = {1.0F, 0.7F, 0.5F};
+   private static final Sound BASS = sound("BLOCK_NOTE_BASS", "NOTE_BASS");
+   private static final Sound SNARE = sound("BLOCK_NOTE_SNARE", "NOTE_SNARE_DRUM");
+   private static final Sound EXPLOSION = sound("ENTITY_GENERIC_EXPLODE", "EXPLODE");
+
+   final int burstTick;
+   final int rewardTick;
+   final int resultTicks;
+   final double labelOffset;
+   final double lineSpacing;
+   final double orbitRadius;
+   final double orbitHeight;
+   final Material orbitMaterial;
+   final String giftTexture;
+   private final int orbitPeriod;
+   private final double startHeight;
+   private final double riseDistance;
+   private final double spinSpeed;
+   private final boolean risingNotes;
+   private final boolean burstSound;
+   private final boolean revealBass;
+   private final Sound revealSound;
+   private final int bassStart;
+   private final int bassInterval;
+   private final float bassVolume;
+   private final float[] bassPitches;
+   private final ClassicParticles particles;
+
+   OpeningSequence(ConfigurationSection config) {
+      burstTick = integer(config, "timing.burst-tick", 120, 1, 1200);
+      int hover = integer(config, "timing.hover-ticks", 40, 4, 1200);
+      rewardTick = burstTick + hover;
+      resultTicks = integer(config, "timing.result-ticks", 35, 1, 1200);
+      labelOffset = decimal(config, "hologram.label-offset", -0.18, -4, 4);
+      lineSpacing = decimal(config, "hologram.line-spacing", 0.26, 0.1, 2);
+      orbitRadius = decimal(config, "orbit.radius", 1.35, 0.05, 8);
+      orbitHeight = decimal(config, "orbit.height", 0.5, 0, 8);
+      orbitPeriod = integer(config, "orbit.period-ticks", 80, 1, 1200);
+      Material material = Material.matchMaterial(config.getString("orbit.material", "ENDER_CHEST"));
+      orbitMaterial = material == null ? Material.ENDER_CHEST : material;
+      startHeight = decimal(config, "gift.start-height", 0.5, 0, 8);
+      riseDistance = decimal(config, "gift.rise-distance", 1.9, 0, 8);
+      spinSpeed = decimal(config, "gift.spin-degrees-per-tick", 4.5, -360, 360);
+      String texture = config.getString("gift.texture-url");
+      giftTexture = texture == null ? "" : texture.trim();
+      risingNotes = config.getBoolean("rising-notes-enabled", true);
+      burstSound = config.getBoolean("burst-sound-enabled", true);
+      revealBass = config.getBoolean("reveal-bass.enabled", true);
+      Sound configured = sound(config.getString("reveal-bass.sound", "BLOCK_NOTE_BASS"));
+      // NOTE_BASS (1.8) and BLOCK_NOTE_BASS (1.12) resolve to the local bass instrument.
+      revealSound = configured == null || ClassicRevealEffects.isBlast(configured.name()) ? BASS : configured;
+      bassVolume = (float) decimal(config, "reveal-bass.volume", 1, 0, 16);
+      bassInterval = integer(config, "reveal-bass.interval-ticks", 2, 1, (hover - 1) / 2);
+      // Keep all three attacks in the pause even after a shorter hover is configured.
+      bassStart = burstTick + integer(config, "reveal-bass.delay-ticks", 20, 0, hover - 1 - 2 * bassInterval);
+      bassPitches = pitches(config.getList("reveal-bass.pitches"));
+      particles = new ClassicParticles(config);
+   }
+
+   private static Sound sound(String... names) {
+      for (String name : names) {
+         try {
+            return Sound.valueOf(name.trim().toUpperCase(Locale.ROOT));
+         } catch (IllegalArgumentException ignored) {
+            // Try the other name on legacy Bukkit.
+         }
+      }
+      return null;
+   }
+
+   static int integer(ConfigurationSection config, String path, int fallback, int min, int max) {
+      return Math.max(min, Math.min(max, config.getInt(path, fallback)));
+   }
+
+   static double decimal(ConfigurationSection config, String path, double fallback, double min, double max) {
+      double value = config.getDouble(path, fallback);
+      return Double.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
+   }
+
+   private static float[] pitches(List<?> values) {
+      if (values == null || values.size() != REVEAL_PHRASE.length) return REVEAL_PHRASE;
+      float[] result = new float[values.size()];
+      for (int i = 0; i < result.length; i++) {
+         if (!(values.get(i) instanceof Number)) return REVEAL_PHRASE;
+         float pitch = ((Number) values.get(i)).floatValue();
+         if (!Float.isFinite(pitch) || pitch <= 0) return REVEAL_PHRASE;
+         result[i] = pitch;
+      }
+      return result;
+   }
 
    interface SoundSink {
       void play(Sound sound, float volume, float pitch);
    }
 
-   static void play(int tick, SoundSink sink) {
-      if (tick < BURST_TICK) {
-         if (tick < RISE_TICKS) sink.play(Sound.BLOCK_NOTE_BASS, 0.35F, 2F);
-         if (tick % 2 == 0) {
+   void play(int tick, SoundSink sink) {
+      if (tick < burstTick && risingNotes) {
+         if (tick < 60 && BASS != null) sink.play(BASS, 0.35F, 2F);
+         if (tick % 2 == 0 && BASS != null) {
             int note = tick / 2;
-            float pitch = BASS_PHRASE[note % 4] + (note / 4) * 0.08F;
-            sink.play(Sound.BLOCK_NOTE_BASS, 0.9F, pitch);
+            float pitch = RISING_PHRASE[note % 4] + (note / 4) * 0.08F;
+            sink.play(BASS, 0.9F, pitch);
          }
-         if (tick % 8 == 0) sink.play(Sound.BLOCK_NOTE_SNARE, 0.45F, 1F);
-      } else if (tick == BURST_TICK || tick == BURST_TICK + 20) {
-         sink.play(Sound.ENTITY_GENERIC_EXPLODE, tick == BURST_TICK ? 0.85F : 0.42F, 1F);
+         if (tick % 8 == 0 && SNARE != null) sink.play(SNARE, 0.45F, 1F);
+      }
+      if (tick == burstTick && burstSound && EXPLOSION != null) sink.play(EXPLOSION, 0.85F, 1F);
+      int elapsed = tick - bassStart;
+      if (revealBass && revealSound != null && elapsed >= 0 && elapsed % bassInterval == 0) {
+         int note = elapsed / bassInterval;
+         if (note < bassPitches.length) sink.play(revealSound, bassVolume, bassPitches[note]);
       }
    }
 
-   static double giftHeight(int tick) {
-      return 0.08 + 2.02 * Math.min(tick, RISE_TICKS) / RISE_TICKS;
+   double giftHeight(int tick) {
+      return startHeight + riseDistance * Math.min(tick, burstTick) / burstTick;
    }
 
-   static double orbitRadius(int tick) {
-      return 1.15 * Math.min(1.0, tick / 8.0);
+   float giftYaw(int tick) {
+      return (float) (Math.min(tick, burstTick) * spinSpeed % 360);
    }
 
-   static double orbitAngle(int tick, int index) {
-      return Math.PI * 2 * (tick / 80.0 + index / (double) ORBITERS);
+   double orbitAngle(int tick, int index) {
+      return 2 * Math.PI * (tick / (double) orbitPeriod + index / (double) ORBITERS);
    }
 
-   private OpeningSequence() {}
+   void risingParticles(Location origin, int tick) {
+      particles.rise(origin, tick, startHeight, giftHeight(tick), orbitHeight);
+   }
+
+   void burstParticles(Location origin, int tick) {
+      particles.burst(origin, tick - burstTick, orbitHeight, giftHeight(burstTick));
+   }
 }

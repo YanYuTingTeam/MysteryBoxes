@@ -1,23 +1,140 @@
 package me.xericker.mysteryboxes.classic;
 
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class OpeningSequenceTest {
-   @Test public void riseStopsBeforeTheBurst() {
-      assertEquals(2.10, OpeningSequence.giftHeight(60), 1e-5);
-      assertTrue(OpeningSequence.giftHeight(0) < OpeningSequence.giftHeight(30));
-      assertEquals(OpeningSequence.giftHeight(60), OpeningSequence.giftHeight(159), 0);
-      assertEquals(120, OpeningSequence.BURST_TICK);
-      assertEquals(160, OpeningSequence.REWARD_TICK);
+   @Test public void giftRisesUntilBurstAndHoldsItsPose() {
+      OpeningSequence sequence = new OpeningSequence(new YamlConfiguration());
+      assertEquals(0.5, sequence.giftHeight(0), 1e-8);
+      assertEquals(1.45, sequence.giftHeight(60), 1e-8);
+      assertEquals(2.4, sequence.giftHeight(120), 1e-8);
+      assertEquals(sequence.giftHeight(120), sequence.giftHeight(159), 0);
+      assertEquals(sequence.giftYaw(120), sequence.giftYaw(159), 0);
+      assertEquals(120, sequence.burstTick);
+      assertEquals(160, sequence.rewardTick);
    }
 
-   @Test public void ringKeepsItsRadiusUntilRemoval() {
-      assertEquals(0, OpeningSequence.orbitRadius(0), 0);
-      assertEquals(1.15, OpeningSequence.orbitRadius(8), 0);
-      assertEquals(1.15, OpeningSequence.orbitRadius(119), 0);
-      for (int i = 0; i < 3; i++) {
-         assertEquals(OpeningSequence.orbitAngle(0, i+1), OpeningSequence.orbitAngle(20, i), 1e-8);
+   @Test public void ringStartsAtFullRadiusWithFourEvenlySpacedChests() {
+      OpeningSequence sequence = new OpeningSequence(new YamlConfiguration());
+      assertEquals(Material.ENDER_CHEST, sequence.orbitMaterial);
+      assertEquals(0.5, sequence.orbitHeight, 1e-8);
+      assertEquals(1.35, sequence.orbitRadius, 1e-8);
+      assertEquals(4, OpeningSequence.ORBITERS);
+      for (int i = 0; i < OpeningSequence.ORBITERS; i++) {
+         assertEquals(i * Math.PI / 2, sequence.orbitAngle(0, i), 1e-8);
+         assertEquals(sequence.orbitAngle(0, i) + Math.PI / 2, sequence.orbitAngle(20, i), 1e-8);
+      }
+   }
+
+   @Test public void risingScoreRetainsItsFastIntroAndFinalAscendingNote() {
+      OpeningSequence sequence = new OpeningSequence(new YamlConfiguration());
+      List<Sound> instruments = new ArrayList<>();
+      List<Float> notes = new ArrayList<>();
+      OpeningSequence.SoundSink recorder = (sound, volume, pitch) -> {
+         instruments.add(sound);
+         notes.add(pitch);
+      };
+      sequence.play(0, recorder);
+      sequence.play(59, recorder);
+      sequence.play(60, recorder);
+      sequence.play(118, recorder);
+      sequence.play(119, recorder);
+      assertEquals(Arrays.asList(Sound.BLOCK_NOTE_BASS, Sound.BLOCK_NOTE_BASS, Sound.BLOCK_NOTE_SNARE,
+            Sound.BLOCK_NOTE_BASS, Sound.BLOCK_NOTE_BASS, Sound.BLOCK_NOTE_BASS), instruments);
+      assertEquals(Arrays.asList(2F, 0.7F, 1F, 2F), notes.subList(0, 4));
+      assertEquals(1.36F, notes.get(4), 1e-5);
+      assertEquals(1.82F, notes.get(5), 1e-5);
+   }
+
+   @Test public void packagedDefaultsGiveOldConfigsOneBurstThenThreeBassNotes() throws Exception {
+      YamlConfiguration old = new YamlConfiguration();
+      try (InputStreamReader input = new InputStreamReader(getClass().getResourceAsStream("/classic-341.yml"), StandardCharsets.UTF_8)) {
+         old.setDefaults(YamlConfiguration.loadConfiguration(input));
+      }
+      OpeningSequence sequence = new OpeningSequence(old.getConfigurationSection("animation"));
+      assertFalse(sequence.giftTexture.isEmpty());
+      List<Integer> ticks = new ArrayList<>();
+      List<Sound> sounds = new ArrayList<>();
+      List<Float> pitches = new ArrayList<>();
+      for (int tick = sequence.burstTick; tick <= sequence.rewardTick + sequence.resultTicks; tick++) {
+         final int now = tick;
+         sequence.play(tick, (sound, volume, pitch) -> {
+            ticks.add(now);
+            sounds.add(sound);
+            pitches.add(pitch);
+         });
+      }
+      assertEquals(Arrays.asList(120, 140, 142, 144), ticks);
+      assertEquals(Arrays.asList(Sound.ENTITY_GENERIC_EXPLODE, Sound.BLOCK_NOTE_BASS, Sound.BLOCK_NOTE_BASS, Sound.BLOCK_NOTE_BASS), sounds);
+      assertEquals(Arrays.asList(1F, 1F, 0.7F, 0.5F), pitches);
+   }
+
+   @Test public void revealSettingsControlAllThreeAttacksAndAcceptLegacySoundName() {
+      YamlConfiguration config = new YamlConfiguration();
+      config.set("timing.burst-tick", 75);
+      config.set("reveal-bass.sound", "NOTE_BASS");
+      config.set("reveal-bass.volume", 0.55);
+      config.set("reveal-bass.delay-ticks", 3);
+      config.set("reveal-bass.interval-ticks", 4);
+      config.set("reveal-bass.pitches", Arrays.asList(0.8, 1, 1.2));
+      OpeningSequence sequence = new OpeningSequence(config);
+      List<Integer> ticks = new ArrayList<>();
+      List<Float> pitches = new ArrayList<>();
+      for (int tick = sequence.burstTick + 1; tick <= sequence.rewardTick; tick++) {
+         final int now = tick;
+         sequence.play(tick, (sound, volume, pitch) -> {
+            assertEquals(Sound.BLOCK_NOTE_BASS, sound);
+            assertEquals(0.55F, volume, 1e-6);
+            ticks.add(now);
+            pitches.add(pitch);
+         });
+      }
+      assertEquals(Arrays.asList(78, 82, 86), ticks);
+      assertEquals(Arrays.asList(0.8F, 1F, 1.2F), pitches);
+      config.set("reveal-bass.enabled", false);
+      sequence = new OpeningSequence(config);
+      for (int tick = sequence.burstTick + 1; tick <= sequence.rewardTick; tick++) {
+         sequence.play(tick, (sound, volume, pitch) -> fail("Disabled bass played"));
+      }
+   }
+
+   @Test public void malformedBassSettingsStillKeepThreeNotesInsideThePause() {
+      YamlConfiguration config = new YamlConfiguration();
+      config.set("timing.hover-ticks", 8);
+      config.set("reveal-bass.delay-ticks", 500);
+      config.set("reveal-bass.interval-ticks", 0);
+      config.set("reveal-bass.sound", "unknown");
+      config.set("reveal-bass.pitches", Arrays.asList(1, "bad", -1));
+      OpeningSequence sequence = new OpeningSequence(config);
+      List<Float> pitches = new ArrayList<>();
+      for (int tick = sequence.burstTick + 1; tick < sequence.rewardTick; tick++) {
+         sequence.play(tick, (sound, volume, pitch) -> {
+            assertEquals(Sound.BLOCK_NOTE_BASS, sound);
+            pitches.add(pitch);
+         });
+      }
+      assertEquals(Arrays.asList(1F, 0.7F, 0.5F), pitches);
+   }
+
+   @Test public void revealBassCannotRepeatTheBurstEvenWithAnExplosiveSoundConfigured() {
+      for (String explosion : Arrays.asList("ENTITY_GENERIC_EXPLODE", "ENTITY_FIREWORK_BLAST", "EXPLODE", "FIREWORK_BLAST")) {
+         YamlConfiguration config = new YamlConfiguration();
+         config.set("reveal-bass.sound", explosion);
+         OpeningSequence sequence = new OpeningSequence(config);
+         List<Sound> sounds = new ArrayList<>();
+         for (int tick = sequence.burstTick + 1; tick <= sequence.rewardTick; tick++) {
+            sequence.play(tick, (sound, volume, pitch) -> sounds.add(sound));
+         }
+         assertEquals(Arrays.asList(Sound.BLOCK_NOTE_BASS, Sound.BLOCK_NOTE_BASS, Sound.BLOCK_NOTE_BASS), sounds);
       }
    }
 }
