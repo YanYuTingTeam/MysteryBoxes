@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -12,16 +13,26 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class OpeningSequenceTest {
-   @Test public void giftReachesApexEarlyAndKeepsSpinningUntilReveal() {
+   @Test public void giftReachesApexEarlyAndSpinsUntilBurst() {
       OpeningSequence sequence = new OpeningSequence(new YamlConfiguration());
       assertEquals(0.5, sequence.giftHeight(0), 1e-8);
       assertEquals(1.45, sequence.giftHeight(30), 1e-8);
       for (int tick = 60; tick < sequence.rewardTick; tick++) {
          assertEquals(2.4, sequence.giftHeight(tick), 1e-8);
+      }
+      for (int tick = 0; tick < sequence.burstTick; tick++) {
          assertEquals(tick * 4.5 % 360, sequence.giftYaw(tick), 1e-6);
       }
       assertEquals(120, sequence.burstTick);
       assertEquals(160, sequence.rewardTick);
+   }
+
+   @Test public void burstFacesOpenersPositionIgnoringHeightAndViewDirection() {
+      Location gift = new Location(null, 10, 8, -5, 27F, 0F);
+      assertEquals(0F, ClassicOpening.yawToward(gift, new Location(null, 10, 2, -4, 68F, 80F)), 1e-6);
+      assertEquals(-90F, ClassicOpening.yawToward(gift, new Location(null, 12, 3, -5)), 1e-6);
+      assertEquals(135F, ClassicOpening.yawToward(gift, new Location(null, 9, 4, -6)), 1e-6);
+      assertEquals(27F, ClassicOpening.yawToward(gift, new Location(null, 10, 4, -5)), 1e-6);
    }
 
    @Test public void riseDurationCanChangeWithoutReschedulingBurstOrReward() {

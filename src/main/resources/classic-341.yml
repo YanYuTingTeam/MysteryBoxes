@@ -30,7 +30,7 @@ animation:
     texture-url: 'https://textures.minecraft.net/texture/6cef9aa14e884773eac134a4ee8972063f466de678363cf7b1a21a85b7'
     start-height: 0.5
     rise-distance: 1.9 # Apex centre is 2.4 above the block bottom, about 1.5 above the lid.
-    rise-ticks: 60 # Time to reach the apex (20 ticks = 1 second; 1 to burst-tick). Then spin in place until reveal.
+    rise-ticks: 60 # Time to reach the apex (20 ticks = 1 second; 1 to burst-tick). Spin until the lava burst, then face the opener until reveal.
     spin-degrees-per-tick: 4.5
   hologram:
     label-offset: -0.18

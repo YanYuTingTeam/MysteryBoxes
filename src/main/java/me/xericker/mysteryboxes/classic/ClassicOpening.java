@@ -91,11 +91,12 @@ public final class ClassicOpening extends BukkitRunnable {
          if (!player.isOnline() || (vault == null && !origin.getWorld().equals(player.getWorld()))) { finish(); return; }
          if (tick == 0) spawnDisplays();
          sequence.play(tick, sounds);
-         if (tick < sequence.rewardTick) moveGift();
          if (tick < sequence.burstTick) {
+            moveGift(origin.getYaw() + sequence.giftYaw(tick));
             moveOrbiters();
             sequence.risingParticles(origin, tick);
          } else if (tick == sequence.burstTick) {
+            moveGift(yawToward(gift.getLocation(), player.getLocation()));
             sequence.lavaBurst(helmetCenter(gift, giftHelmetOffset));
             for (ArmorStand satellite : orbiters) {
                sequence.lavaBurst(helmetCenter(satellite, orbitHelmetOffset));
@@ -175,10 +176,17 @@ public final class ClassicOpening extends BukkitRunnable {
       return origin.clone().add(0, sequence.giftHeight(tick), 0);
    }
 
-   private void moveGift() {
+   static float yawToward(Location from, Location target) {
+      double dx = target.getX() - from.getX(), dz = target.getZ() - from.getZ();
+      if (from.getWorld() != target.getWorld() || (dx == 0 && dz == 0)) return from.getYaw();
+      return (float)Math.toDegrees(Math.atan2(-dx, dz)); // Bukkit yaw: 0 = +Z, -90 = +X.
+   }
+
+   private void moveGift(float yaw) {
       Location center = giftCenter();
       Location feet = center.clone().subtract(0, giftHelmetOffset, 0);
-      feet.setYaw(origin.getYaw() + sequence.giftYaw(tick));
+      feet.setYaw(yaw);
+      feet.setPitch(0);
       gift.teleport(feet);
       title.teleport(center.add(0, sequence.labelOffset, 0));
    }
