@@ -12,6 +12,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 public class BoxLoot {
    private FileConfiguration configFile;
    private String lootId;
+   private final String settingsPath;
    private BoxLoot.LootStatus lootStatus;
    private BoxLoot.LootSettings lootSettings;
    private BoxLoot.AnimationSettings animationSettings;
@@ -22,14 +23,27 @@ public class BoxLoot {
    private BoxLoot.FireworkSettings fireworkSettings;
 
    public BoxLoot(FileConfiguration configFile, String lootId) {
+      this(configFile, lootId, "loot-settings." + lootId + ".", null, 0, null);
+   }
+
+   public static BoxLoot fromPool(FileConfiguration settings, String id, String name, float chance, String command) {
+      return new BoxLoot(settings, id, "reward-settings.", name, chance, command);
+   }
+
+   public String getSettingsPath() {
+      return settingsPath;
+   }
+
+   private BoxLoot(FileConfiguration configFile, String lootId, String path, String name, float chance, String command) {
+      this.settingsPath = path;
       this.configFile = configFile;
       this.lootId = lootId;
       this.lootStatus = BoxLoot.LootStatus.VALID;
-      this.lootSettings = new BoxLoot.LootSettings();
+      this.lootSettings = name == null ? new LootSettings() : new LootSettings(name, chance);
       this.animationSettings = new BoxLoot.AnimationSettings();
       this.messageSettings = new BoxLoot.MessageSettings();
       this.broadcastSettings = new BoxLoot.BroadcastSettings();
-      this.commandSettings = new BoxLoot.CommandSettings();
+      this.commandSettings = command == null ? new CommandSettings() : new CommandSettings(command);
       this.soundSettings = new BoxLoot.SoundSettings();
       this.fireworkSettings = new BoxLoot.FireworkSettings();
    }
@@ -86,7 +100,7 @@ public class BoxLoot {
 
       AnimationSettings() {
          try {
-            String path = "loot-settings." + BoxLoot.this.lootId + ".animation-settings.";
+            String path = settingsPath + "animation-settings.";
             this.secondStateBoxTopName = ConfigUtils.getInstanceValue(BoxLoot.this.configFile, path + "second-state-box-top-name");
             this.secondStateBoxBottomName = ConfigUtils.getInstanceValue(BoxLoot.this.configFile, path + "second-state-box-bottom-name");
             this.secondStateBoxType = Material.matchMaterial(ConfigUtils.getInstanceValue(BoxLoot.this.configFile, path + "second-state-box-type"));
@@ -114,7 +128,7 @@ public class BoxLoot {
 
       BroadcastSettings() {
          try {
-            String path = "loot-settings." + BoxLoot.this.lootId + ".broadcast-settings.";
+            String path = settingsPath + "broadcast-settings.";
             this.enabled = BoxLoot.this.configFile.getBoolean(path + "enabled");
             this.broadcastToPlayer = BoxLoot.this.configFile.getBoolean(path + "broadcast-to-player");
             this.broadcasts = new ArrayList<>(ConfigUtils.getInstanceValueList(BoxLoot.this.configFile, path + "broadcasts"));
@@ -132,9 +146,15 @@ public class BoxLoot {
       public boolean executeAsPlayer;
       public List<String> commands;
 
+      CommandSettings(String command) {
+         enabled = true;
+         executeAsPlayer = false;
+         commands = java.util.Collections.singletonList(command);
+      }
+
       CommandSettings() {
          try {
-            String path = "loot-settings." + BoxLoot.this.lootId + ".command-settings.";
+            String path = settingsPath + "command-settings.";
             this.enabled = BoxLoot.this.configFile.getBoolean(path + "enabled");
             this.executeAsPlayer = BoxLoot.this.configFile.getBoolean(path + "execute-as-player");
             this.commands = new ArrayList<>(ConfigUtils.getInstanceValueList(BoxLoot.this.configFile, path + "commands"));
@@ -153,7 +173,7 @@ public class BoxLoot {
 
       FireworkSettings() {
          try {
-            String path = "loot-settings." + BoxLoot.this.lootId + ".firework-settings.";
+            String path = settingsPath + "firework-settings.";
             this.enabled = BoxLoot.this.configFile.getBoolean(path + "enabled");
             this.fireworks = new ArrayList<>();
 
@@ -197,9 +217,14 @@ public class BoxLoot {
       public String lootName;
       public float lootChance;
 
+      LootSettings(String name, float chance) {
+         lootName = org.bukkit.ChatColor.translateAlternateColorCodes('&', name);
+         lootChance = chance;
+      }
+
       LootSettings() {
          try {
-            String path = "loot-settings." + BoxLoot.this.lootId + ".loot-settings.";
+            String path = settingsPath + "loot-settings.";
             this.lootName = ConfigUtils.getInstanceValue(BoxLoot.this.configFile, path + "loot-name");
             this.lootChance = (float)BoxLoot.this.configFile.getDouble(path + "loot-chance");
             if (this.lootName.isEmpty() || this.lootChance <= 0.0F || this.lootChance > 100.0F) {
@@ -228,7 +253,7 @@ public class BoxLoot {
 
       MessageSettings() {
          try {
-            String path = "loot-settings." + BoxLoot.this.lootId + ".message-settings.";
+            String path = settingsPath + "message-settings.";
             this.enabled = BoxLoot.this.configFile.getBoolean(path + "enabled");
             this.messages = new ArrayList<>();
             this.messages.addAll(ConfigUtils.getInstanceValueList(BoxLoot.this.configFile, path + "messages"));
@@ -247,7 +272,7 @@ public class BoxLoot {
 
       SoundSettings() {
          try {
-            String path = "loot-settings." + BoxLoot.this.lootId + ".sound-settings.";
+            String path = settingsPath + "sound-settings.";
             this.enabled = BoxLoot.this.configFile.getBoolean(path + "enabled");
             this.sounds = new ArrayList<>();
 

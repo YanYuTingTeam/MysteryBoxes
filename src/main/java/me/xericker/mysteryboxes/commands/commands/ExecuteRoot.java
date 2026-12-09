@@ -13,7 +13,6 @@ import me.xericker.mysteryboxes.core.boxes.manager.Box;
 import me.xericker.mysteryboxes.core.boxes.manager.BoxManager;
 import me.xericker.mysteryboxes.core.boxes.manager.data.BoxLoot;
 import me.xericker.mysteryboxes.mysql.MySQLSync;
-import me.xericker.mysteryboxes.other.RandomCollection;
 import me.xericker.mysteryboxes.playerdata.playerdata.PlayerData;
 import me.xericker.mysteryboxes.playerdata.playerdata.PlayerDataManager;
 import org.bukkit.Bukkit;
@@ -32,23 +31,20 @@ public class ExecuteRoot {
          commandSender.sendMessage("§eRoot Command | " + dateFormat.format(date));
          if (function.equalsIgnoreCase("testpercentage")) {
             Box box = BoxManager.getBox(args[2]);
+            if (box == null || box.getBoxStatus() != Box.BoxStatus.ENABLED) {
+               commandSender.sendMessage("§cBox is missing, disabled, or invalid.");
+               return false;
+            }
             int boxesToOpen = Integer.parseInt(args[3]);
             commandSender.sendMessage("§7Test: §aBOX PERCENTAGE");
             commandSender.sendMessage("");
             commandSender.sendMessage("§7boxName = §f" + ChatColor.stripColor(box.getBoxSettings().boxName));
             commandSender.sendMessage("§7boxId = §f" + box.getBoxId());
             commandSender.sendMessage("§7boxesToOpen = §f" + boxesToOpen);
-            List<BoxLoot> boxLoots = new ArrayList<>(box.getBoxLoots().keySet());
-            RandomCollection<BoxLoot> randomCollection = new RandomCollection<>();
-
-            for (BoxLoot boxLoot : boxLoots) {
-               randomCollection.add(boxLoot.getLootSettings().lootChance, boxLoot);
-            }
-
             Map<BoxLoot, Integer> boxLootAmounts = new HashMap<>();
 
             for (int i = 0; i < boxesToOpen; i++) {
-               BoxLoot boxLoot = randomCollection.next();
+               BoxLoot boxLoot = box.drawLoot();
                boxLootAmounts.put(boxLoot, boxLootAmounts.getOrDefault(boxLoot, 0) + 1);
             }
 

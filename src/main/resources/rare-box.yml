@@ -58,46 +58,38 @@ loot-reveal-settings:
     height-offset: 10
     particle-text: RARE
     particle-type: END_ROD
-loot-settings:
-  mysteryloot:
-    loot-settings:
-      loot-name: '&fGold Ingots'
-      loot-chance: 100.0
-    animation-settings:
-      second-state-box-top-name: '&7Rare Mystery Box'
-      second-state-box-bottom-name: '&rYour Loot: &r{LOOT_NAME}'
-      second-state-box-type: CONCRETE
-      second-state-box-data: 11
-      second-state-box-player-head: false
-      second-state-box-player-head-owner: ''
-      second-state-box-custom-head: false
-      second-state-box-custom-head-value: ''
-    sound-settings:
-      enabled: true
-      sounds:
-      - ENTITY_CHICKEN_EGG;1;1
-      - ENTITY_EXPERIENCE_ORB_PICKUP;1;1
-    firework-settings:
-      enabled: true
-      fireworks:
-      - BALL;false;false;0;BLUE;AQUA
-    message-settings:
-      enabled: true
-      messages:
-      - '&rYou found {LOOT_NAME}&r!'
-    broadcast-settings:
-      enabled: false
-      broadcast-to-player: false
-      broadcasts:
-      - '&8[&dMysteryBoxes&8]: &a{PLAYER} &rhas found &r{LOOT_NAME}&r!'
-    command-settings:
-      enabled: true
-      execute-as-player: false
-      commands:
-      - minecraft:give {PLAYER} minecraft:gold_ingot 5
-    one-time-loot: true
-    already-had-loot-messages:
-    - '&rYou found {LOOT_NAME}&r but since you already had this loot you received &d20 Mystery Dust&r!'
-    already-had-loot-commands:
-    - mysteryboxes adddust {PLAYER} 20
+loot-id: cosmetics
+reward-settings:
+  animation-settings:
+    second-state-box-top-name: '&7Rare Mystery Box'
+    second-state-box-bottom-name: '&rYour Loot: &r{LOOT_NAME}'
+    second-state-box-type: CONCRETE
+    second-state-box-data: 11
+    second-state-box-player-head: false
+    second-state-box-player-head-owner: ''
+    second-state-box-custom-head: false
+    second-state-box-custom-head-value: ''
+  sound-settings:
+    enabled: true
+    sounds:
+    - ENTITY_CHICKEN_EGG;1;1
+    - ENTITY_EXPERIENCE_ORB_PICKUP;1;1
+  firework-settings:
+    enabled: true
+    fireworks:
+    - BALL;false;false;0;BLUE;AQUA
+  message-settings:
+    enabled: true
+    messages:
+    - '&rYou found {LOOT_NAME}&r!'
+  broadcast-settings:
+    enabled: false
+    broadcast-to-player: false
+    broadcasts:
+    - '&8[&dMysteryBoxes&8]: &a{PLAYER} &rhas found &r{LOOT_NAME}&r!'
+  one-time-loot: true
+  already-had-loot-messages:
+  - '&rYou found {LOOT_NAME}&r but since you already had this loot you received &d20 Mystery Dust&r!'
+  already-had-loot-commands:
+  - mysteryboxes adddust {PLAYER} 20
 opening-animation: 2

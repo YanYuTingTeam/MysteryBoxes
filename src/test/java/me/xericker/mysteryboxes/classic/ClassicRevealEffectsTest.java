@@ -71,8 +71,8 @@ public class ClassicRevealEffectsTest {
 
    @Test public void optingIntoPrizeAppearanceShowsConfiguredInitialAndFadeColors() {
       YamlConfiguration config = commonBox();
-      config.set("loot-settings.mysteryloot.firework-settings.fireworks", Arrays.asList("BALL;false;false;0;RED;BLUE"));
-      List<FireworkObject> fireworks = new BoxLoot(config, "mysteryloot").getFireworkSettings().fireworks;
+      config.set("reward-settings.firework-settings.fireworks", Arrays.asList("BALL;false;false;0;RED;BLUE"));
+      List<FireworkObject> fireworks = BoxLoot.fromPool(config, "hats:test", "Test", 100, "test").getFireworkSettings().fireworks;
       List<Float> red = new ArrayList<>(), blue = new ArrayList<>();
       List<Effect> effects = new ArrayList<>();
       World.Spigot particles = new World.Spigot() {
@@ -106,7 +106,7 @@ public class ClassicRevealEffectsTest {
 
    @Test public void rewardKeepsConfiguredNonBlastSoundAndHonorsDisabledFireworks() {
       YamlConfiguration config = commonBox();
-      String path = "loot-settings.mysteryloot.";
+      String path = "reward-settings.";
       config.set(path + "sound-settings.sounds", Arrays.asList("ENTITY_GENERIC_EXPLODE;1;1",
             "ENTITY_FIREWORK_LARGE_BLAST_FAR;1;1", "BLOCK_NOTE_PLING;0.6;1.5"));
       config.set(path + "firework-settings.enabled", false);
@@ -126,7 +126,7 @@ public class ClassicRevealEffectsTest {
                throw new AssertionError(method.getName());
             });
       ClassicRevealEffects effects = new ClassicRevealEffects();
-      effects.play(center, new Box("common-box", config), new BoxLoot(config, "mysteryloot"), player);
+      effects.play(center, new Box("common-box", config), BoxLoot.fromPool(config, "hats:test", "Test", 100, "test"), player);
       effects.tick();
       assertEquals(Arrays.asList(Sound.BLOCK_NOTE_PLING), played);
       assertFalse(effects.hasPendingEffects());

@@ -18,8 +18,8 @@ final class ClassicRewards {
    }
 
    static void grant(Player player, PlayerData data, Box box, BoxLoot loot) {
-      FileConfiguration config = box.getConfigFile();
-      String path = "loot-settings." + loot.getLootId() + ".";
+      FileConfiguration config = loot.getConfigFile();
+      String path = loot.getSettingsPath();
       if (config.getBoolean(path + "one-time-loot")) {
          UUID first = firstReceipt(player.getUniqueId(), box.getBoxId(), loot.getLootId());
          boolean duplicate = false;

@@ -1,6 +1,10 @@
 package me.xericker.mysteryboxes.core.boxes.manager;
 
 import java.io.File;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import org.bukkit.configuration.file.YamlConfiguration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -27,6 +31,16 @@ public class BoxManager {
 
    public static void registerBoxes() {
       boxList.clear();
+      File lootFolder = new File(Main.getPlugin().getDataFolder(), "loots");
+      if (!new File(lootFolder, "cosmetics.yml").exists()) Main.getPlugin().saveResource("loots/cosmetics.yml", false);
+      Map<String, LootPool> pools = LootPool.load(lootFolder, Main.getPlugin().getLogger());
+      YamlConfiguration rewardDefaults;
+      try (InputStreamReader reader = new InputStreamReader(Main.getPlugin().getResource("common-box.yml"), StandardCharsets.UTF_8)) {
+         rewardDefaults = YamlConfiguration.loadConfiguration(reader);
+         rewardDefaults.set("reward-settings.animation-settings.second-state-box-top-name", "{BOX_NAME}");
+      } catch (java.io.IOException ex) {
+         throw new IllegalStateException("Cannot read bundled reward settings", ex);
+      }
       File file = new File(Main.getPlugin().getDataFolder() + "/mystery-boxes");
       if (!file.exists()) {
          file.mkdirs();
@@ -62,7 +76,8 @@ public class BoxManager {
                Main.getPlugin().getLogger().log(Level.INFO, "| THE MYSTERY BOX  '" + boxId + "' IS ALREADY REGISTERED!");
             } else {
                ConfigAPI.registerConfig(boxId, boxId + ".yml", Main.getPlugin().getDataFolder().getPath() + "/mystery-boxes", false, Main.getPlugin());
-               Box box = new Box(boxId, ConfigAPI.getConfig(boxId).getFileConfig());
+               Box box = new Box(boxId, ConfigAPI.getConfig(boxId).getFileConfig(), pools, rewardDefaults);
+               if (box.getLootError() != null) Main.getPlugin().getLogger().warning(boxId + ": " + box.getLootError());
                if (box.getBoxStatus() == Box.BoxStatus.INVALID_BOX_SETTINGS) {
                   Main.getPlugin().getLogger().log(Level.INFO, "| THE MYSTERY BOX  '" + boxId + "' IS INVALID!");
                } else {

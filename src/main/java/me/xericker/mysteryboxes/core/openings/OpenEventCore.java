@@ -7,7 +7,6 @@ import me.xericker.mysteryboxes.core.PlaceholderUtils;
 import me.xericker.mysteryboxes.core.boxes.manager.Box;
 import me.xericker.mysteryboxes.core.boxes.manager.data.BoxLoot;
 import me.xericker.mysteryboxes.other.CustomHead;
-import me.xericker.mysteryboxes.other.RandomCollection;
 import me.xericker.mysteryboxes.playerdata.loothistory.LootHistoryManager;
 import me.xericker.mysteryboxes.playerdata.playerdata.PlayerData;
 import me.xericker.mysteryboxes.playerdata.playerdata.PlayerDataManager;
@@ -88,15 +87,8 @@ public class OpenEventCore {
 
    public static List<BoxLoot> getBoxLoots(Box box, int boxesToOpen) {
       List<BoxLoot> boxLoots = new ArrayList<>();
-      List<BoxLoot> randomBoxLoots = new ArrayList<>(box.getBoxLoots().keySet());
-      RandomCollection<BoxLoot> randomCollection = new RandomCollection<>();
-
-      for (BoxLoot boxLoot : randomBoxLoots) {
-         randomCollection.add(boxLoot.getLootSettings().lootChance, boxLoot);
-      }
-
       for (int i = 0; i < boxesToOpen; i++) {
-         boxLoots.add(randomCollection.next());
+         boxLoots.add(box.drawLoot());
       }
 
       return boxLoots;

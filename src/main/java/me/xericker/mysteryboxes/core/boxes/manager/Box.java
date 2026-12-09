@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
+import java.util.function.Supplier;
+import me.xericker.mysteryboxes.other.RandomCollection;
 import me.xericker.mysteryboxes.config.ConfigUtils;
 import me.xericker.mysteryboxes.core.boxes.manager.data.BoxLoot;
 import me.xericker.mysteryboxes.core.boxes.manager.data.lootreveals.LootRevealItemConfetti;
@@ -13,10 +16,15 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 
 public class Box {
    private FileConfiguration configFile;
    private String boxId;
+   private String lootError;
+   private Supplier<BoxLoot> draw;
+
+   String getLootError() { return lootError; }
    private Box.BoxStatus boxStatus;
    private Map<BoxLoot, Float> boxLoots;
    private Box.BoxSettings boxSettings;
@@ -30,6 +38,10 @@ public class Box {
    private LootRevealTextHologram lootRevealTextHologram;
 
    public Box(String boxId, FileConfiguration fileConfig) {
+      this(boxId, fileConfig, java.util.Collections.emptyMap(), null);
+   }
+
+   Box(String boxId, FileConfiguration fileConfig, Map<String, LootPool> pools, FileConfiguration defaults) {
       if (boxId.isEmpty()) {
          this.boxStatus = Box.BoxStatus.INVALID_BOX_SETTINGS;
       } else {
@@ -53,25 +65,55 @@ public class Box {
                && this.lootRevealItemConfetti.getLootRevealStatus() != Box.LootRevealStatus.INVALID
                && this.lootRevealTextHologram.getLootRevealStatus() != Box.LootRevealStatus.INVALID) {
                try {
+                  if (fileConfig.contains("loot-id")) {
+                     LootPool pool = pools.get(fileConfig.getString("loot-id"));
+                     if (pool == null) throw new IllegalArgumentException("missing or invalid loot-id: " + fileConfig.getString("loot-id"));
+                     YamlConfiguration settings = new YamlConfiguration();
+                     settings.setDefaults(defaults);
+                     // An existing single-loot box can opt in with one line and keep its custom
+                     // sounds, labels and duplicate compensation. Never guess among multiple rows.
+                     ConfigurationSection legacy = fileConfig.getConfigurationSection("loot-settings");
+                     if (legacy != null && legacy.getKeys(false).size() == 1) {
+                        copyRewardSettings(settings, legacy.getConfigurationSection(legacy.getKeys(false).iterator().next()));
+                     }
+                     copyRewardSettings(settings, fileConfig.getConfigurationSection("reward-settings"));
+                     Map<BoxLoot, Float> index = new HashMap<>();
+                     draw = pool.bind(settings, index, new Random());
+                     this.boxLoots = index;
+                     return;
+                  }
                   ConfigurationSection lootSettings = configFile.getConfigurationSection("loot-settings");
                   if (lootSettings == null || lootSettings.getKeys(false).isEmpty()) {
                      this.boxStatus = Box.BoxStatus.INVALID_LOOT_SETTINGS;
                      return;
                   }
 
+                  RandomCollection<BoxLoot> legacyDraw = new RandomCollection<>();
                   for (String lootId : lootSettings.getKeys(false)) {
                      BoxLoot boxLoot = new BoxLoot(configFile, lootId);
+                     legacyDraw.add(boxLoot.getLootSettings().lootChance, boxLoot);
                      this.boxLoots.put(boxLoot, boxLoot.getLootSettings().lootChance);
                      if (boxLoot.getLootStatus() != BoxLoot.LootStatus.VALID) {
                         this.boxStatus = Box.BoxStatus.INVALID_LOOT_SETTINGS;
                      }
                   }
+                  draw = legacyDraw::next;
                } catch (Exception var7) {
+                  this.lootError = var7.getMessage();
                   this.boxStatus = Box.BoxStatus.INVALID_LOOT_SETTINGS;
                }
             } else {
                this.boxStatus = Box.BoxStatus.INVALID_LOOT_REVEAL_SETTINGS;
             }
+         }
+      }
+   }
+
+   private static void copyRewardSettings(YamlConfiguration settings, ConfigurationSection source) {
+      if (source == null) return;
+      for (String key : source.getKeys(true)) {
+         if (!source.isConfigurationSection(key) && !key.startsWith("loot-settings.") && !key.startsWith("command-settings.")) {
+            settings.set("reward-settings." + key, source.get(key));
          }
       }
    }
@@ -86,6 +128,11 @@ public class Box {
 
    public Box.BoxStatus getBoxStatus() {
       return this.boxStatus;
+   }
+
+   public BoxLoot drawLoot() {
+      if (boxStatus != BoxStatus.ENABLED || draw == null) throw new IllegalStateException("Cannot draw from box: " + boxId);
+      return draw.get();
    }
 
    public Map<BoxLoot, Float> getBoxLoots() {
