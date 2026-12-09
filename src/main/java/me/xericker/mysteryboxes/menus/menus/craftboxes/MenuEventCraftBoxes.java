@@ -3,7 +3,6 @@ package me.xericker.mysteryboxes.menus.menus.craftboxes;
 import me.xericker.mysteryboxes.config.instances.CraftBoxesInstanceValues;
 import me.xericker.mysteryboxes.core.boxes.manager.Box;
 import me.xericker.mysteryboxes.core.craftings.CraftEventCore;
-import me.xericker.mysteryboxes.core.craftings.CraftTryResults;
 import me.xericker.mysteryboxes.menus.MenuData;
 import me.xericker.mysteryboxes.menus.MenuDataManager;
 import me.xericker.mysteryboxes.menus.MenuManager;
@@ -44,12 +43,10 @@ public class MenuEventCraftBoxes implements Listener {
                MenuManager.playMenuClickFeedback(player, MenuManager.MenuFeedback.SUCCESSFUL);
             } else if (menuData.getMenuIcons().get(event.getSlot()) != null) {
                Box box = (Box)menuData.getMenuIcons().get(event.getSlot());
-               boolean craftFeedback = CraftTryResults.sendCraftFeedback(player, box);
-               if (craftFeedback) {
-                  MenuManager.playMenuClickFeedback(player, MenuManager.MenuFeedback.UNSUCCESSFUL);
-               } else {
-                  new CraftEventCore(player, box);
+               if (CraftEventCore.tryCraft(player, box)) {
                   player.closeInventory();
+               } else {
+                  MenuManager.playMenuClickFeedback(player, MenuManager.MenuFeedback.UNSUCCESSFUL);
                }
             }
          }

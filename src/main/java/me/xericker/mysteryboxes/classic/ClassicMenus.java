@@ -225,10 +225,9 @@ public final class ClassicMenus implements Listener {
                break;
             case CRAFT:
                if (slot == 49) vault(player, screen.vault);
-               else if (box != null && PermissionUtils.hasMenuPermission(player, MenuType.CRAFT_BOXES)
-                     ) {
-                  new CraftEventCore(player, box);
-                  show(player, new Screen(Page.CRAFT, screen.vault, null));
+               else if (box != null && PermissionUtils.hasMenuPermission(player, MenuType.CRAFT_BOXES)) {
+                  if (CraftEventCore.tryCraft(player, box)) player.closeInventory();
+                  else show(player, new Screen(Page.CRAFT, screen.vault, null));
                }
                break;
             case MANAGER:

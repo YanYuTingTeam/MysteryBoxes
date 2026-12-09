@@ -11,7 +11,11 @@ import org.bukkit.entity.Player;
 
 public class CraftEventCore {
    public CraftEventCore(Player player, Box box) {
-      if (CraftTryResults.sendCraftFeedback(player, box)) return;
+      tryCraft(player, box);
+   }
+
+   public static boolean tryCraft(Player player, Box box) {
+      if (CraftTryResults.sendCraftFeedback(player, box)) return false;
       PlayerData data = PlayerDataManager.getPlayerData(player);
       if (!Boolean.parseBoolean(ConfigInstanceValues.get(ConfigInstanceValues.ConfigValue.UNLOCK_DUST))) {
          data.setDust(data.getDust() - box.getCraftingSettings().requiredDust);
@@ -21,5 +25,6 @@ public class CraftEventCore {
       data.setLastCrafting(new Date());
       player.sendMessage(PlaceholderUtils.translate(player, box,
             LanguageInstanceValues.get(LanguageInstanceValues.LanguageValue.BOX_RELATED_PLAYER_CRAFTED)));
+      return true;
    }
 }
