@@ -142,14 +142,18 @@ final class OpeningSequence {
    }
 
    void risingParticles(Location origin, int tick) {
-      particles.rise(origin, tick, giftHeight(tick), orbitHeight);
+      particles.rise(origin, tick, orbitHeight);
+      int lead = Math.min(20, burstTick);
+      if (tick == burstTick - lead) {
+         particles.gatherRunes(origin.clone().add(0, giftHeight(burstTick), 0), lead);
+      }
    }
 
    void linkParticles(int tick, Location gift, Location satellite) {
       particles.link(tick, gift, satellite);
    }
 
-   void lavaBurst(Location center) {
-      particles.lavaBurst(center);
+   void lavaBurst(Location center, int age) {
+      particles.lavaBurst(center, age);
    }
 }

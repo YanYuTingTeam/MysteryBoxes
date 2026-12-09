@@ -17,7 +17,7 @@ public class ClassicParticlesTest {
    private final World.Spigot spigot = new World.Spigot() {
       @Override public void playEffect(Location location, Effect effect, int id, int data, float x, float y, float z,
             float speed, int count, int radius) {
-         packets.add(new Packet(location.clone(), effect, x, y, z, count));
+         packets.add(new Packet(location.clone(), effect, x, y, z, speed, count));
       }
    };
    private final World world = (World) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{World.class},
@@ -53,22 +53,60 @@ public class ClassicParticlesTest {
       }
    }
 
-   @Test public void eachBurstSourceGetsOneNativeLavaCloudWithConfiguredScatter() {
+   @Test public void glyphsApproachTheGiftOnlyInTheFinalSecond() {
       YamlConfiguration config = new YamlConfiguration();
-      config.set("particles.lava.count-per-box", 7);
-      config.set("particles.lava.horizontal-spread", 0.36);
-      config.set("particles.lava.vertical-spread", 0.19);
-      OpeningSequence sequence = new OpeningSequence(config);
+      config.set("particles.rise-interval-ticks", 7); // Doesn't quantize the rune cue.
+      for (int burst : new int[]{120, 87, 12}) {
+         config.set("timing.burst-tick", burst);
+         OpeningSequence sequence = new OpeningSequence(config);
+         Location origin = new Location(world, 1, 70, 4);
+         Location target = origin.clone().add(0, sequence.giftHeight(burst), 0);
+         int lead = Math.min(20, burst);
+         for (int tick = 0; tick < burst; tick++) {
+            packets.clear();
+            sequence.risingParticles(origin, tick);
+            int glyphs = 0;
+            for (Packet p : packets) {
+               if (p.effect != Effect.FLYING_GLYPH) continue;
+               glyphs++;
+               assertEquals(0, p.count);
+               assertEquals(1, p.speed, 0);
+               Location start = p.at.clone().add(p.x, p.y, p.z);
+               assertTrue(start.distance(target) > 0.8 * lead / 20);
+               for (int life = 30; life <= 39; life++) {
+                  double f = lead / (double)life;
+                  Location end = start.clone().subtract(f*p.x, f*p.y + 1.2*Math.pow(f, 4), f*p.z);
+                  assertTrue(end.distance(target) < 0.26);
+               }
+            }
+            assertEquals(tick == burst - lead ? 20 : 0, glyphs);
+         }
+      }
+      config.set("particles.runes-enabled", false);
+      packets.clear();
+      new OpeningSequence(config).risingParticles(new Location(world, 0, 70, 0), 0);
+      assertFalse(packets.stream().anyMatch(p -> p.effect == Effect.FLYING_GLYPH));
+   }
+
+   @Test public void lavaExpandsFromOneGiftWithTheConfiguredTotal() {
+      OpeningSequence sequence = new OpeningSequence(new YamlConfiguration());
       Location center = new Location(world, 1, 75, 4);
-      sequence.lavaBurst(center);
-      assertEquals(1, packets.size());
-      Packet packet = packets.get(0);
-      assertEquals(Effect.LAVA_POP, packet.effect);
-      assertEquals(center.toVector(), packet.at.toVector());
-      assertEquals(7, packet.count);
-      assertEquals(0.36F, packet.x, 1e-6);
-      assertEquals(0.19F, packet.y, 1e-6);
-      assertEquals(packet.x, packet.z, 0);
+      int total = 0;
+      for (int age = -1; age <= 4; age++) {
+         sequence.lavaBurst(center, age);
+         assertEquals(age < 0 || age == 4 ? 0 : age == 0 ? 1 : 5, packets.size());
+         for (Packet packet : packets) {
+            assertEquals(Effect.LAVA_POP, packet.effect);
+            assertEquals(age * 0.20, Math.hypot(packet.at.getX()-1, packet.at.getZ()-4), 1e-6);
+            assertTrue(Math.abs(packet.at.getY()-75) <= age * 0.14 + 1e-6);
+            assertEquals(0, packet.x, 0);
+            assertEquals(0, packet.y, 0);
+            assertEquals(0, packet.z, 0);
+            total += packet.count;
+         }
+         packets.clear();
+      }
+      assertEquals(20, total);
    }
 
    @Test public void previousConfigSwitchesSurviveNewPackagedDefaults() throws Exception {
@@ -81,7 +119,7 @@ public class ClassicParticlesTest {
       OpeningSequence sequence = new OpeningSequence(old.getConfigurationSection("animation"));
       Location center = new Location(world, 0, 70, 0);
       sequence.linkParticles(0, center, center.clone().add(1, -1, 0));
-      sequence.lavaBurst(center);
+      sequence.lavaBurst(center, 0);
       assertTrue(packets.isEmpty());
 
       old.set("animation.particles.links.enabled", true);
@@ -90,33 +128,34 @@ public class ClassicParticlesTest {
       sequence.linkParticles(0, center, center.clone().add(1, -1, 0));
       assertEquals(12, packets.size());
       packets.clear();
-      sequence.lavaBurst(center);
+      sequence.lavaBurst(center, 0);
       assertEquals(Effect.LAVA_POP, packets.get(0).effect);
    }
 
-   @Test public void legacyLavaTotalIsSharedByTheGiftAndAllConfiguredOrbiters() {
+   @Test public void legacyLavaDensityIsPreservedAcrossFourFrames() {
       YamlConfiguration config = new YamlConfiguration();
       config.set("orbit.count", 7);
       Location gift = new Location(world, 0, 70, 0);
-      new OpeningSequence(config).lavaBurst(gift);
-      assertEquals(4, packets.get(0).count);
+      new OpeningSequence(config).lavaBurst(gift, 0);
+      assertEquals(8, packets.get(0).count);
       config.set("particles.flame.points", 24);
-      new OpeningSequence(config).lavaBurst(gift);
-      assertEquals(3, packets.get(1).count);
+      new OpeningSequence(config).lavaBurst(gift, 0);
+      assertEquals(6, packets.get(1).count);
    }
 
    private static class Packet {
       final Location at;
       final Effect effect;
-      final float x, y, z;
+      final float x, y, z, speed;
       final int count;
 
-      Packet(Location at, Effect effect, float x, float y, float z, int count) {
+      Packet(Location at, Effect effect, float x, float y, float z, float speed, int count) {
          this.at = at;
          this.effect = effect;
          this.x = x;
          this.y = y;
          this.z = z;
+         this.speed = speed;
          this.count = count;
       }
    }

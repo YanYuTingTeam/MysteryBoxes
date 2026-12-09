@@ -97,9 +97,7 @@ public final class ClassicOpening extends BukkitRunnable {
             sequence.risingParticles(origin, tick);
          } else if (tick == sequence.burstTick) {
             moveGift(yawToward(gift.getLocation(), player.getLocation()));
-            sequence.lavaBurst(helmetCenter(gift, giftHelmetOffset));
             for (ArmorStand satellite : orbiters) {
-               sequence.lavaBurst(helmetCenter(satellite, orbitHelmetOffset));
                removeDisplay(satellite);
             }
             orbiters.clear();
@@ -109,6 +107,10 @@ public final class ClassicOpening extends BukkitRunnable {
             settle();
             if (closed) return;
             release();
+         }
+         int burstAge = tick - sequence.burstTick;
+         if (burstAge >= 0 && burstAge < ClassicParticles.LAVA_FRAMES && tick < sequence.rewardTick) {
+            sequence.lavaBurst(helmetCenter(gift, giftHelmetOffset), burstAge);
          }
          revealEffects.tick();
          if (tick >= sequence.rewardTick + sequence.resultTicks) {

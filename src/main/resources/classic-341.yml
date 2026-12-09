@@ -43,13 +43,13 @@ animation:
       color: 0x6453D2     # Blue-violet dust from the gift towards each orbiting chest.
       tip-color: 0xFF477A # Pink-red dust at the chest end of each line.
       tip-start: 0.72     # Fraction of the distance along each line.
-    runes-enabled: true
+    runes-enabled: true # Enchant glyphs converge on the gift during the final second before the lava burst.
     portal-enabled: true
     lava:
       enabled: true
-      count-per-box: 4 # One native lava splash at the gift and at each departing chest.
-      horizontal-spread: 0.20
-      vertical-spread: 0.14
+      count-per-box: 4 # Density only: (orbit count + 1) x this many lava particles, all bursting from the main gift.
+      horizontal-spread: 0.20 # Outward distance per tick for the three ticks after the central flash.
+      vertical-spread: 0.14 # Maximum vertical distance per tick along a ray.
   rising-notes-enabled: true
   burst-sound-enabled: true
   reveal-bass:
