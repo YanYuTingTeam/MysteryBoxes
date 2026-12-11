@@ -24,10 +24,20 @@ final class LootPool {
    private final List<Tier> tiers = new ArrayList<>();
 
    private static final class Tier {
+      final int level;
       final double probability;
       final List<Entry> entries = new ArrayList<>();
       double totalWeight;
-      Tier(double probability) { this.probability = probability; }
+      Tier(String key, double probability) {
+         this.probability = probability;
+         int numeric;
+         try {
+            numeric = Integer.parseInt(key);
+         } catch (NumberFormatException namedLevel) {
+            numeric = -1;
+         }
+         level = Math.max(-1, numeric);
+      }
    }
 
    private static final class Entry {
@@ -75,7 +85,7 @@ final class LootPool {
          string(spec, "color");
          double probability = spec.getDouble("probability", Double.NaN);
          if (!(probability >= 0 && probability <= 100)) throw invalid(spec, "probability must be in [0,100]");
-         Tier tier = new Tier(probability);
+         Tier tier = new Tier(level, probability);
          byLevel.put(level, tier);
          tiers.add(tier);
          total = total.add(BigDecimal.valueOf(probability));
@@ -130,7 +140,7 @@ final class LootPool {
          for (Entry entry : tier.entries) {
             // Individual chance is informational; it is never used to choose the quality.
             float chance = tier.totalWeight == 0 ? 0 : (float)(tier.probability * (entry.weight / tier.totalWeight));
-            BoxLoot loot = BoxLoot.fromPool(settings, entry.id, entry.name, chance, entry.command, entry.permission);
+            BoxLoot loot = BoxLoot.fromPool(settings, entry.id, entry.name, chance, entry.command, entry.permission, tier.level);
             if (loot.getLootStatus() != BoxLoot.LootStatus.VALID) throw new IllegalArgumentException("reward-settings: " + loot.getLootStatus());
             index.put(loot, chance);
             rewards.add(entry.weight, loot);

@@ -79,7 +79,7 @@ final class OpeningSequence {
       particles = new ClassicParticles(config, orbitCount);
    }
 
-   private static Sound sound(String... names) {
+   static Sound sound(String... names) {
       for (String name : names) {
          try {
             return Sound.valueOf(name.trim().toUpperCase(Locale.ROOT));

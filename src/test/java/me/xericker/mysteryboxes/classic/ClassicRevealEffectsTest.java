@@ -126,7 +126,7 @@ public class ClassicRevealEffectsTest {
                throw new AssertionError(method.getName());
             });
       ClassicRevealEffects effects = new ClassicRevealEffects();
-      effects.play(center, new Box("common-box", config), BoxLoot.fromPool(config, "hats:test", "Test", 100, "test"), player);
+      effects.play(center, new Box("common-box", config), BoxLoot.fromPool(config, "hats:test", "Test", 100, "test"), player, -1);
       effects.tick();
       assertEquals(Arrays.asList(Sound.BLOCK_NOTE_PLING), played);
       assertFalse(effects.hasPendingEffects());
@@ -137,6 +137,35 @@ public class ClassicRevealEffectsTest {
             "FIREWORK_LARGE_BLAST2")) assertTrue(name, ClassicRevealEffects.isBlast(name));
       assertFalse(ClassicRevealEffects.isBlast("FIREWORK_TWINKLE"));
       assertFalse(ClassicRevealEffects.isBlast("ENTITY_FIREWORK_TWINKLE_FAR"));
+   }
+
+   @Test public void qualityCuePlaysOnceAtTheGiftAndHonorsTheSoundSwitch() {
+      YamlConfiguration config = commonBox();
+      config.set("reward-settings.firework-settings.enabled", false);
+      List<Sound> played = new ArrayList<>();
+      Location center = new Location(null, 0.5, 72.4, 0.5);
+      center.setWorld(stub(World.class, (proxy, method, args) -> {
+         assertEquals("playSound", method.getName());
+         assertEquals(center.toVector(), ((Location) args[0]).toVector());
+         played.add((Sound) args[1]);
+         return null;
+      }));
+      Player player = stub(Player.class, (proxy, method, args) -> {
+         assertEquals("getLocation", method.getName());
+         return center;
+      });
+      Box box = new Box("common-box", config);
+      for (int level : new int[]{0, 1, 2, 3, 4}) {
+         Sound expected = level == 0 ? Sound.BLOCK_PORTAL_TRIGGER : Sound.ENTITY_ENDERDRAGON_GROWL;
+         config.set("reward-settings.sound-settings.sounds", Arrays.asList(expected.name() + ";1;1", "BLOCK_NOTE_PLING;1;1"));
+         for (boolean enabled : new boolean[]{true, false}) {
+            config.set("reward-settings.sound-settings.enabled", enabled);
+            BoxLoot loot = BoxLoot.fromPool(config, "hats:test", "Test", 100, "test");
+            played.clear();
+            new ClassicRevealEffects().play(center, box, loot, player, level);
+            assertEquals(enabled ? Arrays.asList(expected, Sound.BLOCK_NOTE_PLING) : java.util.Collections.emptyList(), played);
+         }
+      }
    }
 
    private YamlConfiguration commonBox() {

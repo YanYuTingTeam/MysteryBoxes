@@ -223,12 +223,14 @@ public final class ClassicOpening extends BukkitRunnable {
 
    private void settle() {
       BoxLoot first = null;
+      int highestLevel = -1;
       for (BoxLoot loot : rewards) {
          if (!reservation.consumeOne()) break;
          data.setStatistic(PlayerData.Statistic.BOXES_OPENED, data.getStatistic(PlayerData.Statistic.BOXES_OPENED) + 1);
          data.setLastOpening(Calendar.getInstance().getTime());
          ClassicRewards.grant(player, data, box, loot);
          if (closed) return; // A configured reward command can disconnect the player or disable the plugin.
+         highestLevel = Math.max(highestLevel, loot.getLevel());
          if (first == null) first = loot;
       }
       if (first == null) return;
@@ -242,7 +244,7 @@ public final class ClassicOpening extends BukkitRunnable {
          showLabel(center.clone().add(0, rewardY + sequence.lineSpacing, 0), top);
       }
       showLabel(center.clone().add(0, rewardY, 0), PlaceholderUtils.translate(player, box, first, name));
-      revealEffects.play(center, box, first, player);
+      revealEffects.play(center, box, first, player, highestLevel);
    }
 
    static boolean hasDistinctHeading(String title, String heading) {

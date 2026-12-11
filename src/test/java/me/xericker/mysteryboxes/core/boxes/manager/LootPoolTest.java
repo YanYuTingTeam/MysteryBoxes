@@ -38,6 +38,7 @@ public class LootPoolTest {
       assertEquals(Box.BoxStatus.ENABLED, box.getBoxStatus());
       assertEquals(5, box.getBoxLoots().size());
       BoxLoot donut = box.getBoxLoots().keySet().stream().filter(l -> l.getLootId().equals("hats:chocolate_donut")).findFirst().get();
+      assertEquals(0, donut.getLevel());
       assertEquals(30, donut.getLootSettings().lootChance, .00001);
       assertEquals("§r帽子-§a巧克力甜甜圈(普通)", donut.getLootSettings().lootName);
       assertEquals(Collections.singletonList("lp user {PLAYER} permission set gadgetsmenu.hats.chocolate_donut true"), donut.getCommandSettings().commands);
@@ -105,6 +106,7 @@ public class LootPoolTest {
             rolls(.59, .74999, .59, .75, .60, .9999));
       BoxLoot rabbit = draw.get();
       assertEquals("pets:Salt & Pepper Rabbit", rabbit.getLootId());
+      assertEquals(0, rabbit.getLevel());
       assertEquals("gadgetsmenu.pets.saltandpepperrabbit", rabbit.getPermission());
       assertEquals(45f, chances.get(rabbit), 0.00001);
       assertEquals("§r宠物-§a灰兔(普通)", rabbit.getLootSettings().lootName);
@@ -141,8 +143,24 @@ public class LootPoolTest {
             rolls(.65, 0, .12, 0));
       BoxLoot rare = draw.get(), common = draw.get();
       assertNotEquals(rare.getLootId(), common.getLootId());
+      assertEquals(1, rare.getLevel());
+      assertEquals(0, common.getLevel());
       assertEquals(shared, rare.getPermission());
       assertEquals(shared, common.getPermission());
+   }
+
+   @Test public void namedTiersAndExistingEntryPointsRemainUngraded() throws Exception {
+      YamlConfiguration yaml = legacyPool();
+      yaml.createSection("levels.legend", yaml.getConfigurationSection("levels.3").getValues(false));
+      yaml.set("levels.3", null);
+      yaml.set("particles.flame.level", "legend");
+      YamlConfiguration defaults = resource("common-box");
+      BoxLoot named = new LootPool(yaml).bind(defaults, new HashMap<>(), rolls(.99, 0)).get();
+      assertEquals("particles:flame", named.getLootId());
+      assertEquals(-1, named.getLevel());
+      assertEquals(-1, new BoxLoot(defaults, "old").getLevel());
+      assertEquals(-1, BoxLoot.fromPool(defaults, "old", "Old", 100, "grant").getLevel());
+      assertEquals(-1, BoxLoot.fromPool(defaults, "old", "Old", 100, "grant", "test.old").getLevel());
    }
 
    @Test public void allBundledBoxesUseTheCatalogAndReportActualDrawChances() throws Exception {

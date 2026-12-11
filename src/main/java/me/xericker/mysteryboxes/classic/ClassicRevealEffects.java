@@ -13,6 +13,7 @@ import org.bukkit.Chunk;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
+import org.bukkit.Sound;
 import org.bukkit.entity.Firework;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
@@ -23,6 +24,8 @@ import org.bukkit.util.Vector;
 
 /** Runs on the opening's clock so unloading the vault also removes its confetti. */
 final class ClassicRevealEffects {
+   private static final Sound PORTAL_TRIGGER = OpeningSequence.sound("BLOCK_PORTAL_TRIGGER", "PORTAL_TRIGGER");
+   private static final Sound DRAGON_GROWL = OpeningSequence.sound("ENTITY_ENDERDRAGON_GROWL", "ENDERDRAGON_GROWL");
    private final List<Item> confettiItems = new ArrayList<>();
    private final List<FireworkObject> fireworks = new ArrayList<>();
    private Location center;
@@ -30,15 +33,18 @@ final class ClassicRevealEffects {
    private SilentFirework fireworkDisplay;
    private long age;
 
-   void play(Location location, Box box, BoxLoot loot, Player player) {
+   void play(Location location, Box box, BoxLoot loot, Player player, int highestLevel) {
       center = location.clone();
       center.setYaw(player.getLocation().getYaw());
       if (loot.getSoundSettings().enabled) {
+         Sound qualitySound = soundForLevel(highestLevel);
          for (SoundObject sound : loot.getSoundSettings().sounds) {
             if (!isBlast(sound.getSound().name())) {
                center.getWorld().playSound(center, sound.getSound(), sound.getVolume(), sound.getPitch());
+               if (sound.getSound() == qualitySound) qualitySound = null;
             }
          }
+         if (qualitySound != null) center.getWorld().playSound(center, qualitySound, 1F, 1F);
       }
       if (loot.getFireworkSettings().enabled) {
          if (ClassicSettings.useWhiteRocket()) {
@@ -56,6 +62,11 @@ final class ClassicRevealEffects {
          player.getWorld().spigot().strikeLightningEffect(player.getLocation(), true);
       }
       if (box.getLootRevealItemConfetti().isEnabled()) confetti = box.getLootRevealItemConfetti();
+   }
+
+   private static Sound soundForLevel(int level) {
+      if (level < 0) return null;
+      return level == 0 ? PORTAL_TRIGGER : DRAGON_GROWL;
    }
 
    static void detonateWhiteRocket(Location center, String metadataKey, MetadataValue marker) {
