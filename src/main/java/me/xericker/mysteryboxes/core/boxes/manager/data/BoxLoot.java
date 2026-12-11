@@ -13,6 +13,7 @@ public class BoxLoot {
    private FileConfiguration configFile;
    private String lootId;
    private final String settingsPath;
+   private final String permission;
    private BoxLoot.LootStatus lootStatus;
    private BoxLoot.LootSettings lootSettings;
    private BoxLoot.AnimationSettings animationSettings;
@@ -23,19 +24,28 @@ public class BoxLoot {
    private BoxLoot.FireworkSettings fireworkSettings;
 
    public BoxLoot(FileConfiguration configFile, String lootId) {
-      this(configFile, lootId, "loot-settings." + lootId + ".", null, 0, null);
+      this(configFile, lootId, "loot-settings." + lootId + ".", null, 0, null, null);
    }
 
    public static BoxLoot fromPool(FileConfiguration settings, String id, String name, float chance, String command) {
-      return new BoxLoot(settings, id, "reward-settings.", name, chance, command);
+      return fromPool(settings, id, name, chance, command, null);
+   }
+
+   public static BoxLoot fromPool(FileConfiguration settings, String id, String name, float chance, String command, String permission) {
+      return new BoxLoot(settings, id, "reward-settings.", name, chance, command, permission);
+   }
+
+   public String getPermission() {
+      return permission;
    }
 
    public String getSettingsPath() {
       return settingsPath;
    }
 
-   private BoxLoot(FileConfiguration configFile, String lootId, String path, String name, float chance, String command) {
+   private BoxLoot(FileConfiguration configFile, String lootId, String path, String name, float chance, String command, String permission) {
       this.settingsPath = path;
+      this.permission = permission;
       this.configFile = configFile;
       this.lootId = lootId;
       this.lootStatus = BoxLoot.LootStatus.VALID;

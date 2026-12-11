@@ -22,10 +22,8 @@ final class ClassicRewards {
       String path = loot.getSettingsPath();
       if (config.getBoolean(path + "one-time-loot")) {
          UUID first = firstReceipt(player.getUniqueId(), box.getBoxId(), loot.getLootId());
-         boolean duplicate = false;
-         for (LootHistory past : data.getLootHistoryList()) {
-            if (past.getHistoryId().equals(first)) { duplicate = true; break; }
-         }
+         boolean duplicate = (loot.getPermission() != null && player.hasPermission(loot.getPermission()))
+               || data.getLootHistoryList().stream().map(LootHistory::getHistoryId).anyMatch(first::equals);
          if (duplicate) {
             OpenEventCore.saveLootHistory(player, box, loot);
             for (String message : config.getStringList(path + "already-had-loot-messages")) {

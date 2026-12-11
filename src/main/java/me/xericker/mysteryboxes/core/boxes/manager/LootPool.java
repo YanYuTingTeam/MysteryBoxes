@@ -3,16 +3,16 @@ package me.xericker.mysteryboxes.core.boxes.manager;
 import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.util.Random;
-import java.util.function.Supplier;
-import me.xericker.mysteryboxes.other.RandomCollection;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
+import java.util.function.Supplier;
 import java.util.logging.Logger;
 import me.xericker.mysteryboxes.core.boxes.manager.data.BoxLoot;
+import me.xericker.mysteryboxes.other.RandomCollection;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -26,15 +26,20 @@ final class LootPool {
    private static final class Tier {
       final double probability;
       final List<Entry> entries = new ArrayList<>();
+      double totalWeight;
       Tier(double probability) { this.probability = probability; }
    }
 
    private static final class Entry {
-      final String id, name, command;
-      Entry(String id, String name, String command) {
+      final String id, name, command, permission;
+      final double weight;
+
+      Entry(String id, String name, String command, String permission, double weight) {
          this.id = id;
          this.name = name;
          this.command = command;
+         this.permission = permission;
+         this.weight = weight;
       }
    }
 
@@ -78,11 +83,15 @@ final class LootPool {
       if (total.compareTo(HUNDRED) != 0) throw invalid(levels, "probabilities must sum to 100, got " + total);
 
       for (String category : categories.getKeys(false)) {
-         checkId(category);
+         if (!category.matches("[a-zA-Z0-9_-]+")) throw invalid(categories, "invalid category " + category);
          String categoryName = string(categories, category);
+         // The category labels may also include categories without any catalogued rewards yet.
+         if (!yaml.contains(category)) continue;
          ConfigurationSection rewards = section(yaml, category);
          for (String id : rewards.getKeys(false)) {
-            checkId(id);
+            if (!id.matches("[a-zA-Z0-9_-][a-zA-Z0-9_ &-]*") || !id.equals(id.trim())) {
+               throw invalid(rewards, "invalid cosmetic ID " + id);
+            }
             ConfigurationSection reward = section(rewards, id);
             String level = reward.getString("level");
             Tier tier = byLevel.get(level);
@@ -91,38 +100,44 @@ final class LootPool {
             String display = format.replace("{categoriesname}", categoryName)
                   .replace("{levelcolor}", spec.getString("color")).replace("{levels}", spec.getString("name"))
                   .replace("{loot}", string(reward, "name"));
+            double weight = reward.getDouble("probability", reward.contains("probability") ? Double.NaN : 1);
+            if (!Double.isFinite(weight) || weight < 0) throw invalid(reward, "probability must be a finite non-negative weight");
+            String permission = null;
+            if (reward.contains("permission") || command.contains("{permission}")) {
+               permission = string(reward, "permission");
+               if (!permission.matches("[A-Za-z0-9_-]+(?:[.][A-Za-z0-9_-]+)*")) throw invalid(reward, "invalid permission " + permission);
+            }
             String grant = command.replace("{categories}", category).replace("{loot}", id).replace("{player}", "{PLAYER}");
-            tier.entries.add(new Entry(category + ":" + id, display, grant));
+            if (permission != null) grant = grant.replace("{permission}", permission);
+            double totalWeight = tier.totalWeight + weight;
+            if (!Double.isFinite(totalWeight) || (weight > 0 && totalWeight == tier.totalWeight)) {
+               throw invalid(reward, "relative weight is outside the range of the other rewards");
+            }
+            tier.totalWeight = totalWeight;
+            tier.entries.add(new Entry(category + ":" + id, display, grant, permission, weight));
          }
       }
       for (Map.Entry<String, Tier> row : byLevel.entrySet()) {
-         if (row.getValue().probability > 0 && row.getValue().entries.isEmpty())
-            throw invalid(levels, "no rewards for level " + row.getKey());
+         if (row.getValue().probability > 0 && row.getValue().totalWeight == 0)
+            throw invalid(levels, "no positive-weight rewards for level " + row.getKey());
       }
    }
 
    Supplier<BoxLoot> bind(FileConfiguration settings, Map<BoxLoot, Float> index, Random random) {
-      RandomCollection<List<BoxLoot>> quality = new RandomCollection<>(random);
+      RandomCollection<Supplier<BoxLoot>> quality = new RandomCollection<>(random);
       for (Tier tier : tiers) {
-         List<BoxLoot> rewards = new ArrayList<>();
+         RandomCollection<BoxLoot> rewards = new RandomCollection<>(random);
          for (Entry entry : tier.entries) {
             // Individual chance is informational; it is never used to choose the quality.
-            float chance = (float)(tier.probability / tier.entries.size());
-            BoxLoot loot = BoxLoot.fromPool(settings, entry.id, entry.name, chance, entry.command);
+            float chance = tier.totalWeight == 0 ? 0 : (float)(tier.probability * (entry.weight / tier.totalWeight));
+            BoxLoot loot = BoxLoot.fromPool(settings, entry.id, entry.name, chance, entry.command, entry.permission);
             if (loot.getLootStatus() != BoxLoot.LootStatus.VALID) throw new IllegalArgumentException("reward-settings: " + loot.getLootStatus());
             index.put(loot, chance);
-            rewards.add(loot);
+            rewards.add(entry.weight, loot);
          }
-         quality.add(tier.probability, rewards);
+         quality.add(tier.probability, rewards::next);
       }
-      return () -> {
-         List<BoxLoot> rewards = quality.next();
-         return rewards.get(random.nextInt(rewards.size()));
-      };
-   }
-
-   private static void checkId(String id) {
-      if (!id.matches("[a-zA-Z0-9_-]+")) throw new IllegalArgumentException("Invalid category or cosmetic ID: " + id);
+      return () -> quality.next().get();
    }
 
    private static IllegalArgumentException invalid(ConfigurationSection parent, String message) {

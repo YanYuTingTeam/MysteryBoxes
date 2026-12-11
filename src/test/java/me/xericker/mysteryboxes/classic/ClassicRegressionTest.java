@@ -80,4 +80,23 @@ public class ClassicRegressionTest {
       LegacyDefaults.migrate(root, Logger.getAnonymousLogger());
       assertArrayEquals(custom, Files.readAllBytes(path));
    }
+
+   @Test public void replacesOnlyStockCosmeticsAndKeepsTheOriginal() throws Exception {
+      Path root = folder.newFolder().toPath();
+      Path pool = Files.createDirectories(root.resolve("loots")).resolve("cosmetics.yml");
+      try (java.io.InputStream in = getClass().getResourceAsStream("/legacy-cosmetics.yml")) {
+         Files.copy(in, pool);
+      }
+      byte[] original = Files.readAllBytes(pool);
+      Path backup = root.resolve("legacy-backup/loots/cosmetics.yml");
+      LegacyDefaults.migrate(root, Logger.getAnonymousLogger());
+      assertArrayEquals(original, Files.readAllBytes(backup));
+      assertEquals(resource("loots/cosmetics.yml").saveToString(), YamlConfiguration.loadConfiguration(pool.toFile()).saveToString());
+
+      byte[] custom = "# Custom pool\ncommand: 'say test'\n".getBytes(StandardCharsets.UTF_8);
+      Files.write(pool, custom);
+      LegacyDefaults.migrate(root, Logger.getAnonymousLogger());
+      assertArrayEquals(custom, Files.readAllBytes(pool));
+      assertArrayEquals(original, Files.readAllBytes(backup));
+   }
 }

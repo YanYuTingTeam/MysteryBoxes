@@ -1,5 +1,6 @@
 package me.xericker.mysteryboxes.commands.commands;
 
+import java.util.Arrays;
 import me.xericker.mysteryboxes.commands.CommandUtils;
 import me.xericker.mysteryboxes.config.instances.LanguageInstanceValues;
 import me.xericker.mysteryboxes.core.boxes.manager.Box;
@@ -24,9 +25,10 @@ public class ExecuteLootInfo {
             return false;
          } else {
             BoxLoot boxLoot = null;
+            String lootId = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
 
             for (BoxLoot boxLoot2 : box.getBoxLoots().keySet()) {
-               if (boxLoot2.getLootId().equalsIgnoreCase(args[2])) {
+               if (boxLoot2.getLootId().equalsIgnoreCase(lootId)) {
                   boxLoot = boxLoot2;
                   break;
                }
@@ -42,7 +44,7 @@ public class ExecuteLootInfo {
                commandSender.sendMessage("");
                commandSender.sendMessage("§7Loot Settings:");
                commandSender.sendMessage("§8loot-name: §r" + ChatColor.stripColor(boxLoot.getLootSettings().lootName));
-               commandSender.sendMessage("§8loot-change: §r" + boxLoot.getLootSettings().lootChance);
+               commandSender.sendMessage("§8loot-chance: §r" + boxLoot.getLootSettings().lootChance + "%");
                commandSender.sendMessage("");
                commandSender.sendMessage("§7Loot Animation Settings:");
                commandSender.sendMessage("§8box-top-name: §r" + boxLoot.getAnimationSettings().secondStateBoxTopName);

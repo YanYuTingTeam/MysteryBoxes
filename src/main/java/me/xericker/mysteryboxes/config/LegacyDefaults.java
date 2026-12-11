@@ -20,27 +20,30 @@ public final class LegacyDefaults {
    private LegacyDefaults() {}
 
    public static void migrate(Path dataFolder, Logger logger) throws IOException, InvalidConfigurationException {
-      for (String folder : new String[]{"mystery-boxes", "menus"}) {
+      for (String folder : new String[]{"mystery-boxes", "menus", "loots"}) {
          Path directory = dataFolder.resolve(folder);
          if (!Files.isDirectory(directory)) continue;
-         try (DirectoryStream<Path> entries = Files.newDirectoryStream(directory, "*.yml")) {
+         boolean lootPool = folder.equals("loots");
+         try (DirectoryStream<Path> entries = Files.newDirectoryStream(directory, lootPool ? "cosmetics.yml" : "*.yml")) {
             for (Path file : entries) {
                if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) continue;
+               if (lootPool && !isStock(file, "loots/cosmetics.yml")) continue;
                YamlConfiguration config = new YamlConfiguration();
                try {
                   config.load(file.toFile());
                } catch (InvalidConfigurationException ex) {
                   throw new InvalidConfigurationException("Invalid YAML in " + file, ex);
                }
-               boolean replaceStock = folder.equals("mystery-boxes") && isStock(file);
+               boolean replaceStock = lootPool || (folder.equals("mystery-boxes") && isStock(file, file.getFileName().toString()));
                if (!replaceStock && !convert(config)) continue;
                Path backup = dataFolder.resolve("legacy-backup").resolve(folder).resolve(file.getFileName());
                backupOnce(file, backup);
                Path temporary = Files.createTempFile(directory, ".legacy-", ".tmp");
                try {
                   if (replaceStock) {
-                     try (java.io.InputStream input = LegacyDefaults.class.getResourceAsStream("/" + file.getFileName())) {
-                        if (input == null) throw new IOException("Missing classic box " + file.getFileName());
+                     String resource = (lootPool ? "/loots/" : "/") + file.getFileName();
+                     try (java.io.InputStream input = LegacyDefaults.class.getResourceAsStream(resource)) {
+                        if (input == null) throw new IOException("Missing resource " + resource);
                         Files.copy(input, temporary, StandardCopyOption.REPLACE_EXISTING);
                      }
                   } else config.save(temporary.toFile());
@@ -52,18 +55,18 @@ public final class LegacyDefaults {
                } finally {
                   Files.deleteIfExists(temporary);
                }
-               logger.info("Converted v380 settings in " + file + " (original in " + backup + ")");
+               logger.info("Updated settings in " + file + " (original in " + backup + ")");
             }
          }
       }
    }
 
-   private static boolean isStock(Path file) throws IOException {
+   private static boolean isStock(Path file, String key) throws IOException {
       java.util.Properties known = new java.util.Properties();
       try (java.io.InputStream input = LegacyDefaults.class.getResourceAsStream("/classic-stock.properties")) {
          known.load(input);
       }
-      String hashes = known.getProperty(file.getFileName().toString());
+      String hashes = known.getProperty(key);
       if (hashes == null) return false;
       java.nio.charset.Charset utf8 = java.nio.charset.StandardCharsets.UTF_8;
       byte[] normalized = new String(Files.readAllBytes(file), utf8).replace("\r\n", "\n").getBytes(utf8);

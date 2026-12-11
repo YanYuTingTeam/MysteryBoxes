@@ -1,19 +1,1947 @@
-# 示例：请按服务器实际安装的 GadgetsMenu 饰品权限调整分类键和条目 ID。
+# 每抽先按 levels 的百分比选品质（合计 100），再按该品质下所有饰品的相对权重选一件。
+# 单件每抽概率 = 品质概率 × 该件 probability ÷ 同品质所有条目的 probability 之和。
+# 默认权重：本服饰品 20，全服饰品 8，火凤凰之翼 0.5。
 levels:
-  0: {name: '普通', color: '&a', probability: 60}
-  1: {name: '稀有', color: '&9', probability: 25}
-  2: {name: '史诗', color: '&5', probability: 10}
+  0: {name: '普通', color: '&a', probability: 50}
+  1: {name: '稀有', color: '&9', probability: 30}
+  2: {name: '史诗', color: '&5', probability: 15}
   3: {name: '传说', color: '&6', probability: 5}
 categories:
   pets: '宠物'
   hats: '帽子'
+  banners: '旗帜'
+  gadgets: '小玩意'
   particles: '粒子'
-hats:
-  chocolate_donut: {name: '巧克力甜甜圈', level: 0}
+  emotes: '表情'
+  cloaks: '翅膀'
+  cloak: '翅膀(全服)'
+  particle: '粒子(全服)'
+  foot: '足迹(全服)'
+  hat: '帽子(全服)'
+  gadget: '玩具(全服)'
+  extrafoot: '足迹'
 pets:
-  pig: {name: '小猪', level: 1}
-  wolf: {name: '小狼', level: 2}
+  Cow:
+    name: '牛'
+    level: 0
+    permission: 'gadgetsmenu.pets.cow'
+    probability: 20
+  Salt_Pepper_Rabbit:
+    name: '灰兔'
+    level: 1
+    permission: 'gadgetsmenu.pets.saltandpepperrabbit'
+    probability: 20
+  Black_Cat:
+    name: '黑猫'
+    level: 1
+    permission: 'gadgetsmenu.pets.blackcat'
+    probability: 20
+  Pig_Zombie:
+    name: '僵尸猪人'
+    level: 3
+    permission: 'gadgetsmenu.pets.pigzombie'
+    probability: 20
+  Baby_Pig_Zombie:
+    name: '小僵尸猪人'
+    level: 3
+    permission: 'gadgetsmenu.pets.babypigzombie'
+    probability: 20
+  Baby_Salt_Pepper_Rabbit:
+    name: '小灰兔'
+    level: 2
+    permission: 'gadgetsmenu.pets.babysaltandpepperrabbit'
+    probability: 20
+  Baby_Black_Cat:
+    name: '小黑猫'
+    level: 2
+    permission: 'gadgetsmenu.pets.babyblackcat'
+    probability: 20
+  Baby_Cow:
+    name: '小牛'
+    level: 1
+    permission: 'gadgetsmenu.pets.babycow'
+    probability: 20
+  Silverfish:
+    name: '囊虫'
+    level: 2
+    permission: 'gadgetsmenu.pets.silverfish'
+    probability: 20
+  Zombie:
+    name: '僵尸'
+    level: 1
+    permission: 'gadgetsmenu.pets.zombie'
+    probability: 20
+  Baby_Zombie:
+    name: '小僵尸'
+    level: 2
+    permission: 'gadgetsmenu.pets.babyzombie'
+    probability: 20
+  Chicken:
+    name: '鸡'
+    level: 0
+    permission: 'gadgetsmenu.pets.chicken'
+    probability: 20
+  Black_Rabbit:
+    name: '黑兔'
+    level: 0
+    permission: 'gadgetsmenu.pets.blackrabbit'
+    probability: 20
+  Baby_Black_Rabbit:
+    name: '小黑兔'
+    level: 1
+    permission: 'gadgetsmenu.pets.babyblackrabbit'
+    probability: 20
+  Baby_Chicken:
+    name: '小鸡'
+    level: 1
+    permission: 'gadgetsmenu.pets.babychicken'
+    probability: 20
+  Creamy_Horse:
+    name: '奶油色马'
+    level: 1
+    permission: 'gadgetsmenu.pets.creamyhorse'
+    probability: 20
+  Baby_Pink_Sheep:
+    name: '小粉红羊 (*******)'
+    level: 3
+    permission: 'gadgetsmenu.pets.babypinksheep'
+    probability: 20
+  Brown_Sheep:
+    name: '棕色羊'
+    level: 0
+    permission: 'gadgetsmenu.pets.brownsheep'
+    probability: 20
+  Baby_Black_Sheep:
+    name: '小黑羊'
+    level: 3
+    permission: 'gadgetsmenu.pets.babyblacksheep'
+    probability: 20
+  Pink_Sheep:
+    name: '粉红羊'
+    level: 2
+    permission: 'gadgetsmenu.pets.pinksheep'
+    probability: 20
+  Baby_Black_Horse:
+    name: '小黑马'
+    level: 3
+    permission: 'gadgetsmenu.pets.babyblackhorse'
+    probability: 20
+  Black_Horse:
+    name: '黑马'
+    level: 2
+    permission: 'gadgetsmenu.pets.blackhorse'
+    probability: 20
+  Baby_Orange_Sheep:
+    name: '小橙色羊'
+    level: 2
+    permission: 'gadgetsmenu.pets.babyorangesheep'
+    probability: 20
+  Black_Sheep:
+    name: '黑羊'
+    level: 2
+    permission: 'gadgetsmenu.pets.blacksheep'
+    probability: 20
+  Baby_White_Rabbit:
+    name: '小白兔'
+    level: 3
+    permission: 'gadgetsmenu.pets.babywhiterabbit'
+    probability: 20
+  Orange_Sheep:
+    name: '橙色羊'
+    level: 2
+    permission: 'gadgetsmenu.pets.orangesheep'
+    probability: 20
+  Baby_White_Sheep:
+    name: '小白羊'
+    level: 1
+    permission: 'gadgetsmenu.pets.babywhitesheep'
+    probability: 20
+  White_Sheep:
+    name: '白羊'
+    level: 0
+    permission: 'gadgetsmenu.pets.whitesheep'
+    probability: 20
+  Baby_Brown_Sheep:
+    name: '小棕色羊'
+    level: 1
+    permission: 'gadgetsmenu.pets.babybrownsheep'
+    probability: 20
+  White_Rabbit:
+    name: '白兔'
+    level: 2
+    permission: 'gadgetsmenu.pets.whiterabbit'
+    probability: 20
+  Baby_Blacksmith_Villager:
+    name: '小铁匠'
+    level: 3
+    permission: 'gadgetsmenu.pets.babyblacksmithvillager'
+    probability: 20
+  Spider:
+    name: '蜘蛛'
+    level: 2
+    permission: 'gadgetsmenu.pets.spider'
+    probability: 20
+  Baby_Gold_Rabbit:
+    name: '小黄金兔'
+    level: 3
+    permission: 'gadgetsmenu.pets.babygoldrabbit'
+    probability: 20
+  Gold_Rabbit:
+    name: '黄金兔'
+    level: 2
+    permission: 'gadgetsmenu.pets.goldrabbit'
+    probability: 20
+  Baby_Priest_Villager:
+    name: '小牧师'
+    level: 3
+    permission: 'gadgetsmenu.pets.babypriestvillager'
+    probability: 20
+  Blacksmith_Villager:
+    name: '铁匠'
+    level: 2
+    permission: 'gadgetsmenu.pets.blacksmithvillager'
+    probability: 20
+  Baby_White_Horse:
+    name: '小白马'
+    level: 3
+    permission: 'gadgetsmenu.pets.babywhitehorse'
+    probability: 20
+  Priest_Villager:
+    name: '牧师'
+    level: 2
+    permission: 'gadgetsmenu.pets.priestvillager'
+    probability: 20
+  Creeper:
+    name: '爬行者'
+    level: 2
+    permission: 'gadgetsmenu.pets.creeper'
+    probability: 20
+  Blaze:
+    name: '烈焰人'
+    level: 3
+    permission: 'gadgetsmenu.pets.blaze'
+    probability: 20
+  Baby_Farmer_Villager:
+    name: '小农民'
+    level: 3
+    permission: 'gadgetsmenu.pets.babyfarmervillager'
+    probability: 20
+  White_Horse:
+    name: '白马'
+    level: 3
+    permission: 'gadgetsmenu.pets.whitehorse'
+    probability: 20
+  Skeleton:
+    name: '骷髅射手'
+    level: 2
+    permission: 'gadgetsmenu.pets.skeleton'
+    probability: 20
+  Farmer_Villager:
+    name: '农民'
+    level: 2
+    permission: 'gadgetsmenu.pets.farmervillager'
+    probability: 20
+  Baby_Creamy_Horse:
+    name: '小奶油色马'
+    level: 2
+    permission: 'gadgetsmenu.pets.babycreamyhorse'
+    probability: 20
+  Baby_Brown_Horse:
+    name: '小棕色马'
+    level: 3
+    permission: 'gadgetsmenu.pets.babybrownhorse'
+    probability: 20
+  Red_Cat:
+    name: '红猫'
+    level: 2
+    permission: 'gadgetsmenu.pets.redcat'
+    probability: 20
+  Wolf:
+    name: '狼'
+    level: 2
+    permission: 'gadgetsmenu.pets.wolf'
+    probability: 20
+  Baby_Mushroom_Cow:
+    name: '小哞菇'
+    level: 3
+    permission: 'gadgetsmenu.pets.babymushroomcow'
+    probability: 20
+  Endermite:
+    name: '末影螨虫'
+    level: 3
+    permission: 'gadgetsmenu.pets.endermite'
+    probability: 20
+  Brown_Horse:
+    name: '棕色马'
+    level: 2
+    permission: 'gadgetsmenu.pets.brownhorse'
+    probability: 20
+  Baby_Blue_Sheep:
+    name: '小蓝羊'
+    level: 3
+    permission: 'gadgetsmenu.pets.babybluesheep'
+    probability: 20
+  Baby_Pig:
+    name: '小猪'
+    level: 3
+    permission: 'gadgetsmenu.pets.babypig'
+    probability: 20
+  Mushroom_Cow:
+    name: '哞菇'
+    level: 2
+    permission: 'gadgetsmenu.pets.mushroomcow'
+    probability: 20
+  Baby_Green_Sheep:
+    name: '小绿羊'
+    level: 3
+    permission: 'gadgetsmenu.pets.babygreensheep'
+    probability: 20
+  Pig:
+    name: '猪'
+    level: 2
+    permission: 'gadgetsmenu.pets.pig'
+    probability: 20
+  Blue_Sheep:
+    name: '蓝羊'
+    level: 2
+    permission: 'gadgetsmenu.pets.bluesheep'
+    probability: 20
+  Baby_Red_Cat:
+    name: '小红猫'
+    level: 3
+    permission: 'gadgetsmenu.pets.babyredcat'
+    probability: 20
+  Baby_Wolf:
+    name: '小狼'
+    level: 3
+    permission: 'gadgetsmenu.pets.babywolf'
+    probability: 20
+  Green_Sheep:
+    name: '绿羊'
+    level: 2
+    permission: 'gadgetsmenu.pets.greensheep'
+    probability: 20
+  Siamese_Cat:
+    name: '暹罗猫'
+    level: 1
+    permission: 'gadgetsmenu.pets.siamesecat'
+    probability: 20
+  Baby_Black_White_Rabbit:
+    name: '小黑白兔'
+    level: 3
+    permission: 'gadgetsmenu.pets.babyblackandwhiterabbit'
+    probability: 20
+  Gray_Sheep:
+    name: '灰羊'
+    level: 0
+    permission: 'gadgetsmenu.pets.graysheep'
+    probability: 20
+  Baby_Cyan_Sheep:
+    name: '小蓝绿色羊'
+    level: 1
+    permission: 'gadgetsmenu.pets.babycyansheep'
+    probability: 20
+  Black_White_Rabbit:
+    name: '黑白兔'
+    level: 2
+    permission: 'gadgetsmenu.pets.blackandwhiterabbit'
+    probability: 20
+  Green_Little_Helper:
+    name: '绿小助手'
+    level: 3
+    permission: 'gadgetsmenu.pets.greenlittlehelper'
+    probability: 20
+  Red_Little_Helper:
+    name: '红小助手'
+    level: 3
+    permission: 'gadgetsmenu.pets.redlittlehelper'
+    probability: 20
+  Baby_Wild_Ocelot:
+    name: '小野生豹猫'
+    level: 2
+    permission: 'gadgetsmenu.pets.babywildocelot'
+    probability: 20
+  Cyan_Sheep:
+    name: '蓝绿色羊'
+    level: 0
+    permission: 'gadgetsmenu.pets.cyansheep'
+    probability: 20
+  Baby_Brown_Rabbit:
+    name: '小棕色兔'
+    level: 1
+    permission: 'gadgetsmenu.pets.babybrownrabbit'
+    probability: 20
+  Wild_Ocelot:
+    name: '野生豹猫'
+    level: 1
+    permission: 'gadgetsmenu.pets.wildocelot'
+    probability: 20
+  Golem:
+    name: '铁傀儡'
+    level: 3
+    permission: 'gadgetsmenu.pets.golem'
+    probability: 20
+  Powered_Creeper:
+    name: '动力爬行者'
+    level: 3
+    permission: 'gadgetsmenu.pets.poweredcreeper'
+    probability: 20
+  Baby_Siamese_Cat:
+    name: '小暹罗猫'
+    level: 2
+    permission: 'gadgetsmenu.pets.babysiamesecat'
+    probability: 20
+  Brown_Rabbit:
+    name: '棕色兔'
+    level: 0
+    permission: 'gadgetsmenu.pets.brownrabbit'
+    probability: 20
+  Baby_Yellow_Sheep:
+    name: '小黄羊'
+    level: 2
+    permission: 'gadgetsmenu.pets.babyyellowsheep'
+    probability: 20
+  Red_Sheep:
+    name: '红羊'
+    level: 1
+    permission: 'gadgetsmenu.pets.redsheep'
+    probability: 20
+  Baby_Lime_Sheep:
+    name: '小黄绿色羊'
+    level: 3
+    permission: 'gadgetsmenu.pets.babylimesheep'
+    probability: 20
+  Lime_Sheep:
+    name: '黄绿色羊'
+    level: 2
+    permission: 'gadgetsmenu.pets.limesheep'
+    probability: 20
+  Baby_Purple_Sheep:
+    name: '小紫羊'
+    level: 3
+    permission: 'gadgetsmenu.pets.babypurplesheep'
+    probability: 20
+  Yellow_Sheep:
+    name: '黄羊'
+    level: 1
+    permission: 'gadgetsmenu.pets.yellowsheep'
+    probability: 20
+  Baby_Silver_Sheep:
+    name: '小银羊'
+    level: 1
+    permission: 'gadgetsmenu.pets.babysilversheep'
+    probability: 20
+  Purple_Sheep:
+    name: '紫羊'
+    level: 2
+    permission: 'gadgetsmenu.pets.purplesheep'
+    probability: 20
+  Baby_Light_Blue_Sheep:
+    name: '小浅蓝色羊'
+    level: 3
+    permission: 'gadgetsmenu.pets.babylightbluesheep'
+    probability: 20
+  Light_Blue_Sheep:
+    name: '浅蓝色羊'
+    level: 2
+    permission: 'gadgetsmenu.pets.lightbluesheep'
+    probability: 20
+  Baby_Magenta_Sheep:
+    name: '小品红色羊'
+    level: 2
+    permission: 'gadgetsmenu.pets.babymagentasheep'
+    probability: 20
+  Silver_Sheep:
+    name: '银羊'
+    level: 0
+    permission: 'gadgetsmenu.pets.silversheep'
+    probability: 20
+  Baby_Red_Sheep:
+    name: '小红羊'
+    level: 2
+    permission: 'gadgetsmenu.pets.babyredsheep'
+    probability: 20
+  Magenta_Sheep:
+    name: '品红色羊'
+    level: 1
+    permission: 'gadgetsmenu.pets.magentasheep'
+    probability: 20
+  Baby_Gray_Sheep:
+    name: '小灰羊'
+    level: 1
+    permission: 'gadgetsmenu.pets.babygraysheep'
+    probability: 20
+  Gray_Horse:
+    name: '灰马'
+    level: 1
+    permission: 'gadgetsmenu.pets.grayhorse'
+    probability: 20
+  Baby_Mule:
+    name: '小骡子'
+    level: 2
+    permission: 'gadgetsmenu.pets.babymule'
+    probability: 20
+  Butcher_Villager:
+    name: '屠夫'
+    level: 2
+    permission: 'gadgetsmenu.pets.butchervillager'
+    probability: 20
+  Baby_Undead_Horse:
+    name: '小僵尸马'
+    level: 3
+    permission: 'gadgetsmenu.pets.babyundeadhorse'
+    probability: 20
+  Mule:
+    name: '骡子'
+    level: 1
+    permission: 'gadgetsmenu.pets.mule'
+    probability: 20
+  Baby_Dark_Brown_Horse:
+    name: '小深棕色马'
+    level: 2
+    permission: 'gadgetsmenu.pets.babydarkbrownhorse'
+    probability: 20
+  Dark_Brown_Horse:
+    name: '深棕色马'
+    level: 1
+    permission: 'gadgetsmenu.pets.darkbrownhorse'
+    probability: 20
+  Baby_Donkey:
+    name: '小毛驴'
+    level: 2
+    permission: 'gadgetsmenu.pets.babydonkey'
+    probability: 20
+  Undead_Horse:
+    name: '僵尸马'
+    level: 3
+    permission: 'gadgetsmenu.pets.undeadhorse'
+    probability: 20
+  Baby_Skeleton_Horse:
+    name: '小骷髅马'
+    level: 3
+    permission: 'gadgetsmenu.pets.babyskeletonhorse'
+    probability: 20
+  Donkey:
+    name: '毛驴'
+    level: 1
+    permission: 'gadgetsmenu.pets.donkey'
+    probability: 20
+  Baby_Chestnut_Horse:
+    name: '小栗色马'
+    level: 2
+    permission: 'gadgetsmenu.pets.babychestnuthorse'
+    probability: 20
+  Chestnut_Horse:
+    name: '栗色马'
+    level: 2
+    permission: 'gadgetsmenu.pets.chestnuthorse'
+    probability: 20
+  Baby_Gray_Horse:
+    name: '小灰马'
+    level: 2
+    permission: 'gadgetsmenu.pets.babygrayhorse'
+    probability: 20
+  Skeleton_Horse:
+    name: '骷髅马'
+    level: 3
+    permission: 'gadgetsmenu.pets.skeletonhorse'
+    probability: 20
+  Wither_Skeleton:
+    name: '凋零骷髅'
+    level: 3
+    permission: 'gadgetsmenu.pets.witherskeleton'
+    probability: 20
+  Cave_Spider:
+    name: '洞穴蜘蛛'
+    level: 3
+    permission: 'gadgetsmenu.pets.cavespider'
+    probability: 20
+  Witch:
+    name: '女巫'
+    level: 3
+    permission: 'gadgetsmenu.pets.witch'
+    probability: 20
+  Baby_Butcher_Villager:
+    name: '小屠夫'
+    level: 3
+    permission: 'gadgetsmenu.pets.babybutchervillager'
+    probability: 20
+  Librarian_Villager:
+    name: '图书管理员'
+    level: 2
+    permission: 'gadgetsmenu.pets.librarianvillager'
+    probability: 20
+  Baby_Librarian_Villager:
+    name: '小图书管理员'
+    level: 3
+    permission: 'gadgetsmenu.pets.babylibrarianvillager'
+    probability: 20
+  Zombie_Villager:
+    name: '僵尸村民'
+    level: 2
+    permission: 'gadgetsmenu.pets.zombievillager'
+    probability: 20
+  Baby_Zombie_Villager:
+    name: '小僵尸村民'
+    level: 3
+    permission: 'gadgetsmenu.pets.babyzombievillager'
+    probability: 20
+hats:
+  Hamburger:
+    name: '汉堡包'
+    level: 0
+    permission: 'gadgetsmenu.hats.hamburger'
+    probability: 20 # 此处是相对概率 单位%
+  Blaze:
+    name: '烈焰人'
+    level: 1
+    permission: 'gadgetsmenu.hats.blaze'
+    probability: 20
+  Scared:
+    name: '目瞪口呆'
+    level: 0
+    permission: 'gadgetsmenu.hats.scared'
+    probability: 20
+  Angel:
+    name: '天使'
+    level: 0
+    permission: 'gadgetsmenu.hats.angel'
+    probability: 20
+  Slime:
+    name: '史莱姆'
+    level: 1
+    permission: 'gadgetsmenu.hats.slime'
+    probability: 20
+  Smile:
+    name: '微笑'
+    level: 0
+    permission: 'gadgetsmenu.hats.smile'
+    probability: 20
+  Big_Smile:
+    name: '俏皮'
+    level: 0
+    permission: 'gadgetsmenu.hats.bigsmile'
+    probability: 20
+  Mustache:
+    name: '卖萌'
+    level: 0
+    permission: 'gadgetsmenu.hats.mustache'
+    probability: 20
+  Sandwich:
+    name: '三明治'
+    level: 0
+    permission: 'gadgetsmenu.hats.sandwich'
+    probability: 20
+  Cool:
+    name: '酷'
+    level: 0
+    permission: 'gadgetsmenu.hats.cool'
+    probability: 20
+  Chocolate_Donut:
+    name: '巧克力甜甜圈'
+    level: 0
+    permission: 'gadgetsmenu.hats.chocolatedonut'
+    probability: 20
+  Sad:
+    name: '悲伤'
+    level: 0
+    permission: 'gadgetsmenu.hats.sad'
+    probability: 20
+  Computer:
+    name: '电脑'
+    level: 0
+    permission: 'gadgetsmenu.hats.computer'
+    probability: 20
+  Fall_In_Love:
+    name: '有爱'
+    level: 0
+    permission: 'gadgetsmenu.hats.fallinlove'
+    probability: 20
+  Dead:
+    name: '已死'
+    level: 0
+    permission: 'gadgetsmenu.hats.dead'
+    probability: 20
+  Cave_Spider:
+    name: '洞穴蜘蛛'
+    level: 1
+    permission: 'gadgetsmenu.hats.cavespider'
+    probability: 20
+  Bird:
+    name: '小鸟'
+    level: 0
+    permission: 'gadgetsmenu.hats.bird'
+    probability: 20
+  Cactus:
+    name: '仙人掌'
+    level: 1
+    permission: 'gadgetsmenu.hats.cactus'
+    probability: 20
+  Snowglobe:
+    name: '雪球'
+    level: 2
+    permission: 'gadgetsmenu.hats.snowglobe'
+    probability: 20
+  Bonnie:
+    name: '恐怖邦妮兔'
+    level: 2
+    permission: 'gadgetsmenu.hats.bonnie'
+    probability: 20
+  Chicken:
+    name: '小鸡'
+    level: 0
+    permission: 'gadgetsmenu.hats.chicken'
+    probability: 20
+  Pig:
+    name: '小猪'
+    level: 0
+    permission: 'gadgetsmenu.hats.pig'
+    probability: 20
+  Doge:
+    name: '魔性DOGE'
+    level: 2
+    permission: 'gadgetsmenu.hats.doge'
+    probability: 20
+  Astronaut:
+    name: '宇航员'
+    level: 3
+    permission: 'gadgetsmenu.hats.astronaut'
+    probability: 20
+  White_Wizard:
+    name: '白魔法师'
+    level: 3
+    permission: 'gadgetsmenu.hats.whitewizard'
+    probability: 20
+  Koala:
+    name: '考拉'
+    level: 1
+    permission: 'gadgetsmenu.hats.koala'
+    probability: 20
+  Cow:
+    name: '牛牛'
+    level: 0
+    permission: 'gadgetsmenu.hats.cow'
+    probability: 20
+  Horse:
+    name: '马'
+    level: 0
+    permission: 'gadgetsmenu.hats.horse'
+    probability: 20
+  Ferret:
+    name: '鼬子'
+    level: 1
+    permission: 'gadgetsmenu.hats.ferret'
+    probability: 20
+  Scarecrow:
+    name: '邪恶稻草人'
+    level: 3
+    permission: 'gadgetsmenu.hats.scarecrow'
+    probability: 20
+  Bee:
+    name: '小蜜蜂'
+    level: 1
+    permission: 'gadgetsmenu.hats.bee'
+    probability: 20
+  Poke_Ball:
+    name: '精灵球'
+    level: 2
+    permission: 'gadgetsmenu.hats.pokeball'
+    probability: 20
+  Enderman:
+    name: '末影人'
+    level: 1
+    permission: 'gadgetsmenu.hats.enderman'
+    probability: 20
+  Emerald_Steve:
+    name: '绿宝石史蒂夫'
+    level: 3
+    permission: 'gadgetsmenu.hats.emeraldstevehead'
+    probability: 20
+  Squid:
+    name: '鱿鱼'
+    level: 1
+    permission: 'gadgetsmenu.hats.squid'
+    probability: 20
+  Polar_Bear:
+    name: '白熊'
+    level: 1
+    permission: 'gadgetsmenu.hats.polarbear'
+    probability: 20
+  Jake:
+    name: '恐怖杰克狐'
+    level: 2
+    permission: 'gadgetsmenu.hats.jake'
+    probability: 20
+  Pig_Zombie:
+    name: '地狱猪人'
+    level: 2
+    permission: 'gadgetsmenu.hats.pigzombie'
+    probability: 20
+  Diamond_Steve:
+    name: '钻石史蒂夫'
+    level: 2
+    permission: 'gadgetsmenu.hats.diamondstevehead'
+    probability: 20
+  Gold_Steve:
+    name: '24K纯金史蒂夫'
+    level: 1
+    permission: 'gadgetsmenu.hats.goldstevehead'
+    probability: 20
+  Ender_Dragon:
+    name: '末影龙'
+    level: 3
+    permission: 'gadgetsmenu.hats.enderdragon'
+    probability: 20
+  Freddy_Fazbear:
+    name: '恐怖玩具熊'
+    level: 2
+    permission: 'gadgetsmenu.hats.freddyfazbear'
+    probability: 20
+  Mario:
+    name: '马里奥'
+    level: 2
+    permission: 'gadgetsmenu.hats.mario'
+    probability: 20
+  Ocelot:
+    name: '豹猫'
+    level: 1
+    permission: 'gadgetsmenu.hats.ocelot'
+    probability: 20
+  Sloth:
+    name: '树懒'
+    level: 2
+    permission: 'gadgetsmenu.hats.sloth'
+    probability: 20
+  Wink:
+    name: '眨眼'
+    level: 0
+    permission: 'gadgetsmenu.hats.wink'
+    probability: 20
+  Netherlands:
+    name: '荷兰'
+    level: 1
+    permission: 'gadgetsmenu.hats.netherlands'
+    probability: 20
+  Embarrassed:
+    name: '害羞'
+    level: 0
+    permission: 'gadgetsmenu.hats.embarrassed'
+    probability: 20
+  Neutral:
+    name: '痛苦'
+    level: 0
+    permission: 'gadgetsmenu.hats.neutral'
+    probability: 20
+  Monaco:
+    name: '摩纳哥'
+    level: 1
+    permission: 'gadgetsmenu.hats.monaco'
+    probability: 20
+  United_States:
+    name: '美国'
+    level: 1
+    permission: 'gadgetsmenu.hats.unitedstates'
+    probability: 20
+  Sweden:
+    name: '瑞典'
+    level: 1
+    permission: 'gadgetsmenu.hats.sweden'
+    probability: 20
+  Italy:
+    name: '意大利'
+    level: 1
+    permission: 'gadgetsmenu.hats.italy'
+    probability: 20
+  Chile:
+    name: '智利'
+    level: 1
+    permission: 'gadgetsmenu.hats.chile'
+    probability: 20
+  Canada:
+    name: '加拿大'
+    level: 1
+    permission: 'gadgetsmenu.hats.canada'
+    probability: 20
+  Germany:
+    name: '德国'
+    level: 1
+    permission: 'gadgetsmenu.hats.germany'
+    probability: 20
+  Surprised:
+    name: '吃惊'
+    level: 0
+    permission: 'gadgetsmenu.hats.surprised'
+    probability: 20
+  Norway:
+    name: '挪威'
+    level: 1
+    permission: 'gadgetsmenu.hats.norway'
+    probability: 20
+  England:
+    name: '英格兰'
+    level: 1
+    permission: 'gadgetsmenu.hats.england'
+    probability: 20
+  Derp:
+    name: '吐舌头'
+    level: 0
+    permission: 'gadgetsmenu.hats.derp'
+    probability: 20
+  Spain:
+    name: '西班牙'
+    level: 1
+    permission: 'gadgetsmenu.hats.spain'
+    probability: 20
+  Letter-I:
+    name: 'I'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_i'
+    probability: 20
+  Letter-D:
+    name: 'D'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_d'
+    probability: 20
+  Letter-C:
+    name: 'C'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_c'
+    probability: 20
+  Letter-H:
+    name: 'H'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_h'
+    probability: 20
+  Singapore:
+    name: '新加坡'
+    level: 1
+    permission: 'gadgetsmenu.hats.singapore'
+    probability: 20
+  Letter-L:
+    name: 'L'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_l'
+    probability: 20
+  Letter-G:
+    name: 'G'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_g'
+    probability: 20
+  Letter-B:
+    name: 'B'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_b'
+    probability: 20
+  Letter-A:
+    name: 'A'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_a'
+    probability: 20
+  Letter-F:
+    name: 'F'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_f'
+    probability: 20
+  Letter-K:
+    name: 'K'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_k'
+    probability: 20
+  Letter-J:
+    name: 'J'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_j'
+    probability: 20
+  Letter-E:
+    name: 'E'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_e'
+    probability: 20
+  France:
+    name: '法国'
+    level: 1
+    permission: 'gadgetsmenu.hats.france'
+    probability: 20
+  Number-0:
+    name: '0'
+    level: 0
+    permission: 'gadgetsmenu.hats.number_0'
+    probability: 20
+  Letter-V:
+    name: 'V'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_v'
+    probability: 20
+  Letter-Q:
+    name: 'Q'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_q'
+    probability: 20
+  Letter-P:
+    name: 'P'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_p'
+    probability: 20
+  Letter-U:
+    name: 'U'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_u'
+    probability: 20
+  Letter-Z:
+    name: 'Z'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_z'
+    probability: 20
+  Letter-Y:
+    name: 'Y'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_y'
+    probability: 20
+  Letter-T:
+    name: 'T'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_t'
+    probability: 20
+  Letter-O:
+    name: 'O'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_o'
+    probability: 20
+  Letter-N:
+    name: 'N'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_n'
+    probability: 20
+  Letter-S:
+    name: 'S'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_s'
+    probability: 20
+  Letter-X:
+    name: 'X'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_x'
+    probability: 20
+  Letter-W:
+    name: 'W'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_w'
+    probability: 20
+  Letter-R:
+    name: 'R'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_r'
+    probability: 20
+  Letter-M:
+    name: 'M'
+    level: 0
+    permission: 'gadgetsmenu.hats.letter_m'
+    probability: 20
+  Walrus:
+    name: '海狮'
+    level: 1
+    permission: 'gadgetsmenu.hats.walrus'
+    probability: 20
+  Number-9:
+    name: '9'
+    level: 0
+    permission: 'gadgetsmenu.hats.number_9'
+    probability: 20
+  Number-4:
+    name: '4'
+    level: 0
+    permission: 'gadgetsmenu.hats.number_4'
+    probability: 20
+  Number-3:
+    name: '3'
+    level: 0
+    permission: 'gadgetsmenu.hats.number_3'
+    probability: 20
+  Number-8:
+    name: '8'
+    level: 0
+    permission: 'gadgetsmenu.hats.number_8'
+    probability: 20
+  Symbol-Question:
+    name: '"?"'
+    level: 0
+    permission: 'gadgetsmenu.hats.symbol_question'
+    probability: 20
+  Symbol-Pound-Key:
+    name: '"#"'
+    level: 0
+    permission: 'gadgetsmenu.hats.symbol_poundkey'
+    probability: 20
+  Number-7:
+    name: '7'
+    level: 0
+    permission: 'gadgetsmenu.hats.number_7'
+    probability: 20
+  Number-2:
+    name: '2'
+    level: 0
+    permission: 'gadgetsmenu.hats.number_2'
+    probability: 20
+  Number-1:
+    name: '1'
+    level: 0
+    permission: 'gadgetsmenu.hats.number_1'
+    probability: 20
+  Number-6:
+    name: '6'
+    level: 0
+    permission: 'gadgetsmenu.hats.number_6'
+    probability: 20
+  Symbol-Plus:
+    name: '"+"'
+    level: 0
+    permission: 'gadgetsmenu.hats.symbol_plus'
+    probability: 20
+  Symbol-Exclamation:
+    name: '"!"'
+    level: 0
+    permission: 'gadgetsmenu.hats.symbol_exclamation'
+    probability: 20
+  Number-5:
+    name: '5'
+    level: 0
+    permission: 'gadgetsmenu.hats.number_5'
+    probability: 20
+  Clownfish:
+    name: '小丑鱼'
+    level: 1
+    permission: 'gadgetsmenu.hats.clownfish'
+    probability: 20
+  Toaster:
+    name: '面包机'
+    level: 2
+    permission: 'gadgetsmenu.hats.toaster'
+    probability: 20
+  Monkey:
+    name: '猴子'
+    level: 1
+    permission: 'gadgetsmenu.hats.monkey'
+    probability: 20
+  Elephant:
+    name: '大象'
+    level: 2
+    permission: 'gadgetsmenu.hats.elephant'
+    probability: 20
+  Earth:
+    name: '大地球'
+    level: 3
+    permission: 'gadgetsmenu.hats.earth'
+    probability: 20
+  Monk:
+    name: '僧侣'
+    level: 2
+    permission: 'gadgetsmenu.hats.monk'
+    probability: 20
+  Penguin:
+    name: '企鹅'
+    level: 2
+    permission: 'gadgetsmenu.hats.penguin'
+    probability: 20
+  Otter:
+    name: '水獭'
+    level: 2
+    permission: 'gadgetsmenu.hats.otter'
+    probability: 20
+  Minotaur:
+    name: '牛头怪'
+    level: 3
+    permission: 'gadgetsmenu.hats.minotaur'
+    probability: 20
+  Duck:
+    name: '鸭子'
+    level: 1
+    permission: 'gadgetsmenu.hats.duck'
+    probability: 20
+  Demon_Knight:
+    name: '黑魔法师'
+    level: 3
+    permission: 'gadgetsmenu.hats.demonknight'
+    probability: 20
+  Miner:
+    name: '矿工'
+    level: 2
+    permission: 'gadgetsmenu.hats.miner'
+    probability: 20
+  Orc:
+    name: '兽人'
+    level: 3
+    permission: 'gadgetsmenu.hats.orc'
+    probability: 20
+  Mummy:
+    name: '木乃伊'
+    level: 3
+    permission: 'gadgetsmenu.hats.mummy'
+    probability: 20
+  Mars:
+    name: '火星'
+    level: 3
+    permission: 'gadgetsmenu.hats.mars'
+    probability: 20
+  Cheese:
+    name: '起司'
+    level: 2
+    permission: 'gadgetsmenu.hats.cheese'
+    probability: 20
+  Pug:
+    name: '八哥'
+    level: 2
+    permission: 'gadgetsmenu.hats.pug'
+    probability: 20
+  Gorilla:
+    name: '大猩猩'
+    level: 2
+    permission: 'gadgetsmenu.hats.gorilla'
+    probability: 20
+  Ghost:
+    name: '鬼魂'
+    level: 3
+    permission: 'gadgetsmenu.hats.ghost'
+    probability: 20
+  Pirate:
+    name: '海盗'
+    level: 3
+    permission: 'gadgetsmenu.hats.pirate'
+    probability: 20
+  Wood_Elf:
+    name: '森之森林'
+    level: 3
+    permission: 'gadgetsmenu.hats.woodelf'
+    probability: 20
+  Snowman:
+    name: '雪人'
+    level: 3
+    permission: 'gadgetsmenu.hats.snowman'
+    probability: 20
+  Panda:
+    name: '熊猫'
+    level: 3
+    permission: 'gadgetsmenu.hats.panda'
+    probability: 20
+  Ghast:
+    name: '恶魂'
+    level: 2
+    permission: 'gadgetsmenu.hats.ghast'
+    probability: 20
+  Fox:
+    name: '狐狸'
+    level: 2
+    permission: 'gadgetsmenu.hats.fox'
+    probability: 20
+  Owl:
+    name: '猫头鹰'
+    level: 2
+    permission: 'gadgetsmenu.hats.owl'
+    probability: 20
+  Shulker:
+    name: '潜匿贝'
+    level: 3
+    permission: 'gadgetsmenu.hats.shulker'
+    probability: 20
+  Reindeer:
+    name: '驯鹿'
+    level: 3
+    permission: 'gadgetsmenu.hats.reindeer'
+    probability: 20
+  Odin:
+    name: '诸神之父'
+    level: 3
+    permission: 'gadgetsmenu.hats.odin'
+    probability: 20
+  Candy_Cane:
+    name: '棒棒糖'
+    level: 2
+    permission: 'gadgetsmenu.hats.candycane'
+    probability: 20
+banners:
+  Heart:
+    name: '心之旗'
+    level: 3
+    permission: 'gadgetsmenu.banners.heart'
+    probability: 20
+  Santa:
+    name: '圣诞老人'
+    level: 3
+    permission: 'gadgetsmenu.banners.santa'
+    probability: 20
+  Pengu:
+    name: '企鹅'
+    level: 3
+    permission: 'gadgetsmenu.banners.pengu'
+    probability: 20
+  Pug:
+    name: '小土狗'
+    level: 3
+    permission: 'gadgetsmenu.banners.pug'
+    probability: 20
+  Holiday_Wreath:
+    name: '圣诞花圈'
+    level: 3
+    permission: 'gadgetsmenu.banners.holidaywreath'
+    probability: 20
+  Holiday_Tree:
+    name: '冬之树'
+    level: 3
+    permission: 'gadgetsmenu.banners.holidaytree'
+    probability: 20
+  Skull_King:
+    name: '骷髅王'
+    level: 3
+    permission: 'gadgetsmenu.banners.skullking'
+    probability: 20
+  Guitar:
+    name: '魔音吉他'
+    level: 3
+    permission: 'gadgetsmenu.banners.guitar'
+    probability: 20
+  Dino:
+    name: '恶龙'
+    level: 3
+    permission: 'gadgetsmenu.banners.dino'
+    probability: 20
+  Snow_Bunny:
+    name: '雪兔'
+    level: 3
+    permission: 'gadgetsmenu.banners.snowbunny'
+    probability: 20
+  Reindeer:
+    name: '驯鹿'
+    level: 3
+    permission: 'gadgetsmenu.banners.reindeer'
+    probability: 20
+  Redpool:
+    name: '死侍'
+    level: 3
+    permission: 'gadgetsmenu.banners.redpool'
+    probability: 20
+gadgets:
+  DJ_Booth:
+    name: '舞池'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.djbooth'
+    probability: 20
+  Diamond_Shower:
+    name: '我是土豪'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.diamondshower'
+    probability: 20
+  Bat_Launcher:
+    name: '蝙蝠发射器'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.batlauncher'
+    probability: 20
+  Teleport_Stick:
+    name: '魔法棒'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.teleportstick'
+    probability: 20
+  Cryotube:
+    name: '冷藏'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.cryotube'
+    probability: 20
+  MobGun:
+    name: '猪猪弹射'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.mobgun'
+    probability: 20
+  Paintball_Gun:
+    name: '雪球枪'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.paintballgun'
+    probability: 20
+  Dracula:
+    name: '吸血鬼'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.dracula'
+    probability: 20
+  Paint_Trail:
+    name: '脚印'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.painttrail'
+    probability: 20
+  Rocket:
+    name: '火箭'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.rocket'
+    probability: 20
+  When_Pigs_Fly:
+    name: '站在风口的飞猪'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.whenpigsfly'
+    probability: 20
+  Melon_Launcher:
+    name: '西瓜发射器'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.melonlauncher'
+    probability: 20
+  Kookie_Fountain:
+    name: '曲奇喷泉'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.kookiefountain'
+    probability: 20
+  Exploding_Sheep:
+    name: '炸弹羊羊'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.explodingsheep'
+    probability: 20
+  Radio:
+    name: '随身听'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.radio'
+    probability: 20
+  TNT_Fountain:
+    name: '天降TNT'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.tntfountain'
+    probability: 20
+  Gold_Fountain:
+    name: '黄金喷泉'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.goldfountain'
+    probability: 20
+  Fire_Trail:
+    name: '火焰脚印'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.firetrail'
+    probability: 20
+  Cowboy:
+    name: '牛仔'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.cowboy'
+    probability: 20
+  Pyromaniac:
+    name: '纵火狂'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.pyromaniac'
+    probability: 20
+  Poop_Bomb:
+    name: '播种'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.poopbomb'
+    probability: 20
+  Party_Popper:
+    name: '羊毛喷泉'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.partypopper'
+    probability: 20
+  Explosive_Bow:
+    name: 'TNT之弓'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.explosivebow'
+    probability: 20
+  Creeper_Astronaut:
+    name: '宇航员：苦力怕'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.creeperastronaut'
+    probability: 20
+  CATapult:
+    name: '喵咪弹射'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.catapult'
+    probability: 20
+  Let_It_Snow:
+    name: '下雪吧'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.letitsnow'
+    probability: 20
+  Ghosts:
+    name: '凋零宴会'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.ghosts'
+    probability: 20
+  Kawarimi_No_Jutsu:
+    name: '搭木桩'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.kawariminojutsu'
+    probability: 20
+  Parachute:
+    name: '降落伞'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.parachute'
+    probability: 20
+  Railgun:
+    name: '烟花枪'
+    level: 3
+    permission: 'gadgetsmenu.gadgets.railgun'
+    probability: 20
 particles:
-  flame: {name: '烈焰', level: 3}
-command: 'lp user {player} permission set gadgetsmenu.{categories}.{loot} true'
-finalname: '&r{categoriesname}-{levelcolor}{loot}({levels})'
+  Water_Splash:
+    name: '水飞溅粒子'
+    level: 0
+    permission: 'gadgetsmenu.particles.watersplash'
+    probability: 20
+  Enchantment_Table:
+    name: '附魔粒子'
+    level: 1
+    permission: 'gadgetsmenu.particles.enchantment'
+    probability: 20
+  Spell:
+    name: '诅咒粒子'
+    level: 2
+    permission: 'gadgetsmenu.particles.spell'
+    probability: 20
+  Instant_Spell:
+    name: '星型诅咒粒子'
+    level: 2
+    permission: 'gadgetsmenu.particles.instantspell'
+    probability: 20
+  Smoke:
+    name: '烟雾粒子'
+    level: 1
+    permission: 'gadgetsmenu.particles.smoke'
+    probability: 20
+  Magic_Crit:
+    name: '魔法暴击粒子'
+    level: 1
+    permission: 'gadgetsmenu.particles.magiccrit'
+    probability: 20
+  Witch_Spell:
+    name: '女巫诅咒粒子'
+    level: 2
+    permission: 'gadgetsmenu.particles.witchspell'
+    probability: 20
+  Drip_Lava:
+    name: '岩浆光环粒子'
+    level: 1
+    permission: 'gadgetsmenu.particles.driplava'
+    probability: 20
+  Mob_Spell:
+    name: '暴走诅咒粒子'
+    level: 2
+    permission: 'gadgetsmenu.particles.mobspell'
+    probability: 20
+  Angry_Villager:
+    name: '愤怒烟雾粒子'
+    level: 2
+    permission: 'gadgetsmenu.particles.angryvillager'
+    probability: 20
+  Drip_Water:
+    name: '水光环粒子'
+    level: 1
+    permission: 'gadgetsmenu.particles.dripwater'
+    probability: 20
+  Town_Aura:
+    name: '石灰光环粒子'
+    level: 0
+    permission: 'gadgetsmenu.particles.townaura'
+    probability: 20
+  Note:
+    name: '音乐粒子'
+    level: 3
+    permission: 'gadgetsmenu.particles.note'
+    probability: 20
+  Crit:
+    name: '暴击粒子'
+    level: 1
+    permission: 'gadgetsmenu.particles.crit'
+    probability: 20
+  Happy_Villager:
+    name: '高兴光环粒子'
+    level: 2
+    permission: 'gadgetsmenu.particles.happyvillager'
+    probability: 20
+  Fireworks_Spark:
+    name: '烟花粒子'
+    level: 3
+    permission: 'gadgetsmenu.particles.fireworkspark'
+    probability: 20
+  Heart:
+    name: '爱心粒子'
+    level: 3
+    permission: 'gadgetsmenu.particles.heart'
+    probability: 20
+  Redstone:
+    name: '红石粒子'
+    level: 3
+    permission: 'gadgetsmenu.particles.redstone'
+    probability: 20
+  Flame:
+    name: '火光环粒子'
+    level: 3
+    permission: 'gadgetsmenu.particles.flame'
+    probability: 20
+  Portal:
+    name: '末影粒子'
+    level: 0
+    permission: 'gadgetsmenu.particles.portal'
+    probability: 20
+emotes:
+  Smile:
+    name: '微笑'
+    level: 0
+    permission: 'gadgetsmenu.emotes.smile'
+    probability: 20
+  Cry:
+    name: '大哭'
+    level: 1
+    permission: 'gadgetsmenu.emotes.cry'
+    probability: 20
+  Sleepy:
+    name: '瞌睡'
+    level: 1
+    permission: 'gadgetsmenu.emotes.sleepy'
+    probability: 20
+  Cool:
+    name: '装酷'
+    level: 0
+    permission: 'gadgetsmenu.emotes.cool'
+    probability: 20
+  Wink:
+    name: '眨眼'
+    level: 0
+    permission: 'gadgetsmenu.emotes.wink'
+    probability: 20
+  Grin:
+    name: '大笑'
+    level: 0
+    permission: 'gadgetsmenu.emotes.grin'
+    probability: 20
+  Surprised:
+    name: '吃惊'
+    level: 0
+    permission: 'gadgetsmenu.emotes.surprised'
+    probability: 20
+cloaks:
+  Archangel:
+    name: '天使羽翼'
+    level: 3
+    permission: 'gadgetsmenu.cloaks.archangel'
+    probability: 20
+  Vampire_Wings:
+    name: '恶魔羽翼'
+    level: 3
+    permission: 'gadgetsmenu.cloaks.vampirewings'
+    probability: 20
+  Firewings:
+    name: '烈焰羽翼'
+    level: 3
+    permission: 'gadgetsmenu.cloaks.firewings'
+    probability: 20
+  Mystical:
+    name: '神秘魔法师'
+    level: 3
+    permission: 'gadgetsmenu.cloaks.mystical'
+    probability: 20
+  Superhero:
+    name: '英雄'
+    level: 3
+    permission: 'gadgetsmenu.cloaks.superhero'
+    probability: 20
+  Shaman:
+    name: '梦境环绕'
+    level: 3
+    permission: 'gadgetsmenu.cloaks.shaman'
+    probability: 20
+  Firerings:
+    name: '烈焰环绕'
+    level: 3
+    permission: 'gadgetsmenu.cloaks.firerings'
+    probability: 20
+cloak:
+  yxpf:
+    name: '英雄披风'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.cloak.yxpf'
+    probability: 8
+  bfzy:
+    name: '蝙蝠之翼'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.cloak.bfzy'
+    probability: 8
+  hdcb:
+    name: '蝴蝶翅膀'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.cloak.hdcb'
+    probability: 8
+  hfhzy:
+    name: '火凤凰之翼'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.cloak.hfhzy'
+    probability: 0.5
+  hycb:
+    name: '火焰翅膀'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.cloak.hycb'
+    probability: 8
+  hscb:
+    name: '红石翅膀'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.cloak.hscb'
+    probability: 8
+particle:
+  zxgh:
+    name: '紫星光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.zxgh'
+    probability: 8
+  mygh:
+    name: '末影光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.mygh'
+    probability: 8
+  hygh:
+    name: '火焰光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.hygh'
+    probability: 8
+  dfs:
+    name: '大法师'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.dfs'
+    probability: 8
+  msgh:
+    name: '墨色光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.msgh'
+    probability: 8
+  nqgh:
+    name: '怒气光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.nqgh'
+    probability: 8
+  cxgh:
+    name: '翠星光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.cxgh'
+    probability: 8
+  yhgh:
+    name: '烟花光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.yhgh'
+    probability: 8
+  lxgh:
+    name: '绿星光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.lxgh'
+    probability: 8
+  hyxs:
+    name: '火云邪神'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.hyxs'
+    probability: 8
+  axgh:
+    name: '爱心光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.axgh'
+    probability: 8
+  mjgh:
+    name: '萌菌光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.mjgh'
+    probability: 8
+  yygh:
+    name: '音乐光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.yygh'
+    probability: 8
+  cwgh:
+    name: '彩雾光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.cwgh'
+    probability: 8
+  sdgh:
+    name: '水滴光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.sdgh'
+    probability: 8
+  yjgh:
+    name: '岩浆光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.yjgh'
+    probability: 8
+  bjgh:
+    name: '暴击光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.bjgh'
+    probability: 8
+  mfbjgh:
+    name: '魔法暴击光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.mfbjgh'
+    probability: 8
+  hf:
+    name: '花粉'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.hf'
+    probability: 8
+  mhgh:
+    name: '冒汗光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.mhgh'
+    probability: 8
+  bxgh:
+    name: '白星光环'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.head.bxgh'
+    probability: 8
+foot:
+  lzzh:
+    name: '蓝之足痕'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.foot.lzzh'
+    probability: 8
+  zybh:
+    name: '紫云步痕'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.foot.zybh'
+    probability: 8
+  yhhj:
+    name: '烟花痕迹'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.foot.yhhj'
+    probability: 8
+  lhhj:
+    name: '烈火痕迹'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.foot.lhhj'
+    probability: 8
+  nqbf:
+    name: '怒气步伐'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.foot.nqbf'
+    probability: 8
+  yjhj:
+    name: '岩浆痕迹'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.foot.yjhj'
+    probability: 8
+  bjhj:
+    name: '暴击痕迹'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.foot.bjhj'
+    probability: 8
+  yyzh:
+    name: '音乐之痕'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.foot.yyzh'
+    probability: 8
+  myzh:
+    name: '末影之痕'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.foot.myzh'
+    probability: 8
+  mfhj:
+    name: '魔法之痕'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.foot.mfhj'
+    probability: 8
+  bxzh:
+    name: '白星之痕'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.foot.bxzh'
+    probability: 8
+  mybh:
+    name: '墨云步痕'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.foot.mybh'
+    probability: 8
+  szhj:
+    name: '水之痕迹'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.foot.szhj'
+    probability: 8
+hat:
+  sdlm:
+    name: '圣诞礼帽'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.hat.sdlm'
+    probability: 8
+gadget:
+  ydd:
+    name: '云朵朵'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.gadget.ydd'
+    probability: 8
+  '666':
+    name: '666'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.gadget.666'
+    probability: 8
+  dyyj:
+    name: '多云雨季'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.gadget.dyyj'
+    probability: 8
+  ylfw:
+    name: '引力符文'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.gadget.ylfw'
+    probability: 8
+  qq:
+    name: '气球'
+    level: 3
+    permission: 'gadgetsmenuaddon.global.gadget.qq'
+    probability: 8
+extrafoot:
+  ptphsym:
+    name: '普通-品红色羊毛'
+    level: 0
+    permission: 'gadgetsmenuaddon.extra.foot.ptphsym'
+    probability: 20
+  chtjzk:
+    name: '彩虹-铁金钻块'
+    level: 1
+    permission: 'gadgetsmenuaddon.extra.foot.chtjzk'
+    probability: 20
+  chymzj:
+    name: '彩虹-羊毛足迹'
+    level: 1
+    permission: 'gadgetsmenuaddon.extra.foot.chymzj'
+    probability: 20
+  ptcsym:
+    name: '普通-橙色羊毛'
+    level: 0
+    permission: 'gadgetsmenuaddon.extra.foot.ptcsym'
+    probability: 20
+  ptblzj:
+    name: '普通-玻璃足迹'
+    level: 0
+    permission: 'gadgetsmenuaddon.extra.foot.ptblzj'
+    probability: 20
+  chntzj:
+    name: '彩虹-粘土足迹'
+    level: 1
+    permission: 'gadgetsmenuaddon.extra.foot.chntzj'
+    probability: 20
+  chblzj:
+    name: '彩虹-玻璃足迹'
+    level: 1
+    permission: 'gadgetsmenuaddon.extra.foot.chblzj'
+    probability: 20
+  tszsk:
+    name: '特殊-钻石块'
+    level: 2
+    permission: 'gadgetsmenuaddon.extra.foot.tszsk'
+    probability: 20
+  tsjy:
+    name: '特殊-基岩'
+    level: 2
+    permission: 'gadgetsmenuaddon.extra.foot.tsjy'
+    probability: 20
+  chkwzj:
+    name: '彩虹-矿物足迹'
+    level: 1
+    permission: 'gadgetsmenuaddon.extra.foot.chkwzj'
+    probability: 20
+  ptfhsym:
+    name: '普通-粉红色羊毛'
+    level: 0
+    permission: 'gadgetsmenuaddon.extra.foot.ptfhsym'
+    probability: 20
+  ptlsym:
+    name: '普通-绿色羊毛'
+    level: 0
+    permission: 'gadgetsmenuaddon.extra.foot.ptlsym'
+    probability: 20
+  ptdlsym:
+    name: '普通-淡蓝色羊毛'
+    level: 0
+    permission: 'gadgetsmenuaddon.extra.foot.ptdlsym'
+    probability: 20
+command: 'lp user {player} permission set {permission} true'
+finalname: '&r{categoriesname}-{levelcolor}{loot}({levels})' # 例如: &r翅膀-&6英雄(传说)
